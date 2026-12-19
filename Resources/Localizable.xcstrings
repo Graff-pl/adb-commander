@@ -1,0 +1,946 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%1$d files and %2$d folders": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki: %1$d, katalogi: %2$d"
+          }
+        }
+      }
+    },
+    "%1$d of %2$d files, %3$@ of %4$@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d z %2$d plików, %3$@ z %4$@"
+          }
+        }
+      }
+    },
+    "%d selected": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczono: %d"
+          }
+        }
+      }
+    },
+    "ADB Commander bundles the adb tool from Android SDK Platform-Tools (Apache License 2.0). Its license notice follows.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADB Commander zawiera narzędzie adb z pakietu Android SDK Platform-Tools (Apache License 2.0). Poniżej jego nota licencyjna."
+          }
+        }
+      }
+    },
+    "About ADB Commander": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADB Commander - informacje"
+          }
+        }
+      }
+    },
+    "Acknowledgements": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencje i podziękowania"
+          }
+        }
+      }
+    },
+    "An adb server of another version is running (server protocol %1$d, this adb: protocol %2$d). It was probably started by another tool.\n\nAvailable adb:\n%3$@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa serwer adb w innej wersji (protokół serwera %1$d, protokół tego adb: %2$d). Prawdopodobnie uruchomiło go inne narzędzie.\n\nDostępne adb:\n%3$@"
+          }
+        }
+      }
+    },
+    "An adb server of another version is running (server protocol %d).": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa serwer adb w innej wersji (protokół serwera %d)."
+          }
+        }
+      }
+    },
+    "An item with this name already exists: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element o tej nazwie już istnieje: %@"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj"
+          }
+        }
+      }
+    },
+    "Cancelled after %d files.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anulowano po %d plikach."
+          }
+        }
+      }
+    },
+    "Cancelling…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anulowanie…"
+          }
+        }
+      }
+    },
+    "Choose Root Folder…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz katalog główny…"
+          }
+        }
+      }
+    },
+    "Choose adb…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz adb…"
+          }
+        }
+      }
+    },
+    "Choose the adb executable": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz plik wykonywalny adb"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz…"
+          }
+        }
+      }
+    },
+    "Close Window": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij okno"
+          }
+        }
+      }
+    },
+    "Connect the phone with a USB cable and enable USB debugging (Settings → Developer options).": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podłącz telefon kablem USB i włącz debugowanie USB (Ustawienia → Opcje programistyczne)."
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj"
+          }
+        }
+      }
+    },
+    "Copy %d items to:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skopiować elementy (%d) do:"
+          }
+        }
+      }
+    },
+    "Copy (F5)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj (F5)"
+          }
+        }
+      }
+    },
+    "Copying…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiowanie…"
+          }
+        }
+      }
+    },
+    "Create": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wytnij"
+          }
+        }
+      }
+    },
+    "Date Modified": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data modyfikacji"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń"
+          }
+        }
+      }
+    },
+    "Delete (F8)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń (F8)"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edycja"
+          }
+        }
+      }
+    },
+    "Enter a path on the Mac, e.g. ~/Downloads": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podaj ścieżkę na Macu, np. ~/Downloads"
+          }
+        }
+      }
+    },
+    "Enter a path on the phone, e.g. /sdcard/DCIM": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podaj ścieżkę w telefonie, np. /sdcard/DCIM"
+          }
+        }
+      }
+    },
+    "F5 Copy": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F5 Kopiuj"
+          }
+        }
+      }
+    },
+    "F6 Move": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F6 Przenieś"
+          }
+        }
+      }
+    },
+    "F7 New Folder": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F7 Nowy katalog"
+          }
+        }
+      }
+    },
+    "F8 Delete": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F8 Usuń"
+          }
+        }
+      }
+    },
+    "File": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik"
+          }
+        }
+      }
+    },
+    "Finished: %1$d files copied, %2$d failed, %3$d skipped.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakończono: skopiowano %1$d, błędy: %2$d, pominięto: %3$d."
+          }
+        }
+      }
+    },
+    "Go": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź"
+          }
+        }
+      }
+    },
+    "Go to Folder": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź do katalogu"
+          }
+        }
+      }
+    },
+    "Go to Folder…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź do katalogu…"
+          }
+        }
+      }
+    },
+    "Hidden Files": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukryte pliki"
+          }
+        }
+      }
+    },
+    "Hide ADB Commander": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukryj ADB Commander"
+          }
+        }
+      }
+    },
+    "Invalid name: “%@”": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niepoprawna nazwa: „%@”"
+          }
+        }
+      }
+    },
+    "Looking for adb…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukanie adb…"
+          }
+        }
+      }
+    },
+    "Mac": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        }
+      }
+    },
+    "Minimize": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimalizuj"
+          }
+        }
+      }
+    },
+    "Move": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś"
+          }
+        }
+      }
+    },
+    "Move %d items to the Trash?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieść elementy (%d) do Kosza?"
+          }
+        }
+      }
+    },
+    "Move %d items to:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieść elementy (%d) do:"
+          }
+        }
+      }
+    },
+    "Move (F6)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś (F6)"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś do Kosza"
+          }
+        }
+      }
+    },
+    "Moving…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenoszenie…"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwa"
+          }
+        }
+      }
+    },
+    "New Folder": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowy katalog"
+          }
+        }
+      }
+    },
+    "New Folder (F7)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowy katalog (F7)"
+          }
+        }
+      }
+    },
+    "No phone": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak telefonu"
+          }
+        }
+      }
+    },
+    "Not enough free space: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak wolnego miejsca: %@"
+          }
+        }
+      }
+    },
+    "Not found: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono: %@"
+          }
+        }
+      }
+    },
+    "Operation outside the allowed folder: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operacja poza dozwolonym katalogiem: %@"
+          }
+        }
+      }
+    },
+    "Paste": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej"
+          }
+        }
+      }
+    },
+    "Permanently delete %d items from the phone? This cannot be undone.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trwale usunąć elementy (%d) z telefonu? Tej operacji nie można cofnąć."
+          }
+        }
+      }
+    },
+    "Permission denied: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak uprawnień: %@"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uprawnienia"
+          }
+        }
+      }
+    },
+    "Phone": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        }
+      }
+    },
+    "Quit ADB Commander": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakończ ADB Commander"
+          }
+        }
+      }
+    },
+    "Reconnect the USB cable.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podłącz ponownie kabel USB."
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odśwież"
+          }
+        }
+      }
+    },
+    "Rename (⇧F6)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień nazwę (⇧F6)"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastąp"
+          }
+        }
+      }
+    },
+    "Replace All": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastąp wszystkie"
+          }
+        }
+      }
+    },
+    "Restart": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom ponownie"
+          }
+        }
+      }
+    },
+    "Restart adb server…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom ponownie serwer adb…"
+          }
+        }
+      }
+    },
+    "Restart the adb server?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchomić ponownie serwer adb?"
+          }
+        }
+      }
+    },
+    "Restart the app after changing the adb path.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po zmianie ścieżki do adb uruchom aplikację ponownie."
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznacz wszystko"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ustawienia"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ustawienia…"
+          }
+        }
+      }
+    },
+    "Show Hidden Files": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż ukryte pliki"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmiar"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomiń"
+          }
+        }
+      }
+    },
+    "Skip All": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomiń wszystkie"
+          }
+        }
+      }
+    },
+    "The copied file has a different size: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skopiowany plik ma inny rozmiar: %@"
+          }
+        }
+      }
+    },
+    "The phone did not authorize this Mac. Unlock it and accept the USB debugging prompt.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon nie autoryzował tego Maca. Odblokuj telefon i zaakceptuj monit o debugowanie USB."
+          }
+        }
+      }
+    },
+    "The phone was disconnected.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon został odłączony."
+          }
+        }
+      }
+    },
+    "This stops the running adb server. Other tools using it (Android Studio, scrcpy) will lose their connection.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działający serwer adb zostanie zatrzymany. Inne narzędzia, które go używają (Android Studio, scrcpy), stracą połączenie."
+          }
+        }
+      }
+    },
+    "Unlock the phone and accept the USB debugging prompt.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odblokuj telefon i zaakceptuj monit o debugowanie USB."
+          }
+        }
+      }
+    },
+    "Using adb: %1$@ (version %2$@)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używane adb: %1$@ (wersja %2$@)"
+          }
+        }
+      }
+    },
+    "View": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widok"
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okno"
+          }
+        }
+      }
+    },
+    "adb is not bundled in this build.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja nie zawiera wbudowanego adb."
+          }
+        }
+      }
+    },
+    "adb not found. Set its path in Settings.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono adb. Ustaw ścieżkę w Ustawieniach."
+          }
+        }
+      }
+    },
+    "adb path (leave empty for automatic detection):": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ścieżka do adb (puste pole = wykrywanie automatyczne):"
+          }
+        }
+      }
+    },
+    "untitled folder": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nowy katalog"
+          }
+        }
+      }
+    },
+    "“%@” already exists in the target folder.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” już istnieje w katalogu docelowym."
+          }
+        }
+      }
+    },
+    "⇧F6 Rename": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⇧F6 Zmień nazwę"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
