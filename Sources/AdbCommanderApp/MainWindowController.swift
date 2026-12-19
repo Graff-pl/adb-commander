@@ -8,7 +8,7 @@ extension NSToolbarItem.Identifier {
 }
 
 @MainActor
-final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindowDelegate {
+final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindowDelegate, NSMenuItemValidation {
 	let session: AdbSession
 	let localPanel: PanelViewController = PanelViewController(side: .local)
 	let devicePanel: PanelViewController = PanelViewController(side: .device)
@@ -16,6 +16,9 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 	let deviceHeader: DevicePanelHeaderView = DevicePanelHeaderView()
 	let contentView: NSView = NSView()
 	let splitView: NSSplitView = NSSplitView()
+	let buttonBar: ButtonBarView = ButtonBarView()
+	private(set) var operations: OperationCoordinator!
+	private var keyMonitor: Any?
 	private(set) var activePanel: PanelViewController
 	private var connectingSerial: String?
 	var openSettings: (() -> Void)?
@@ -38,9 +41,12 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 		window.setFrameAutosaveName("MainWindow")
 		super.init(window: window)
 		window.delegate = self
+		operations = OperationCoordinator(windowController: self)
 		buildContent()
 		buildToolbar()
 		wirePanels()
+		wireButtonBar()
+		installKeyMonitor()
 		session.addObserver { [weak self] () -> Void in
 			self?.sessionDidChange()
 		}
@@ -71,6 +77,98 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 
 	func activePanelDidChange() {
 		updateToolbarState()
+		operationStateDidChange()
+	}
+
+	func operationStateDidChange() {
+		buttonBar.copyButton.isEnabled = operations.canTransfer
+		buttonBar.moveButton.isEnabled = operations.canTransfer
+		buttonBar.newFolderButton.isEnabled = operations.canCreateFolder
+		buttonBar.deleteButton.isEnabled = operations.canModifySelection
+		buttonBar.renameButton.isEnabled = operations.canRename
+		let count: Int = activePanel.selectedItems.count
+		buttonBar.selectionLabel.stringValue = count > 0 ? String(format: String(localized: "%d selected"), count) : ""
+	}
+
+	@objc func copyItems(_ sender: Any?) {
+		operations.copy()
+	}
+
+	@objc func moveItems(_ sender: Any?) {
+		operations.move()
+	}
+
+	@objc func newFolder(_ sender: Any?) {
+		operations.newFolder()
+	}
+
+	@objc func deleteItems(_ sender: Any?) {
+		operations.delete()
+	}
+
+	@objc func renameItem(_ sender: Any?) {
+		operations.rename()
+	}
+
+	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+		switch menuItem.action {
+		case #selector(copyItems(_:)), #selector(moveItems(_:)):
+			return operations.canTransfer
+		case #selector(newFolder(_:)):
+			return operations.canCreateFolder
+		case #selector(deleteItems(_:)):
+			return operations.canModifySelection
+		case #selector(renameItem(_:)):
+			return operations.canRename
+		case #selector(goToFolder(_:)), #selector(refresh(_:)), #selector(toggleHiddenFiles(_:)):
+			if menuItem.action == #selector(toggleHiddenFiles(_:)) {
+				menuItem.state = activePanel.showsHiddenFiles ? .on : .off
+			}
+			return activePanel.isOperational
+		default:
+			return true
+		}
+	}
+
+	private func wireButtonBar() {
+		let pairs: [(NSButton, Selector)] = [
+			(buttonBar.copyButton, #selector(copyItems(_:))),
+			(buttonBar.moveButton, #selector(moveItems(_:))),
+			(buttonBar.newFolderButton, #selector(newFolder(_:))),
+			(buttonBar.deleteButton, #selector(deleteItems(_:))),
+			(buttonBar.renameButton, #selector(renameItem(_:))),
+		]
+		for (button, action): (NSButton, Selector) in pairs {
+			button.target = self
+			button.action = action
+		}
+	}
+
+	private func installKeyMonitor() {
+		keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] (event: NSEvent) -> NSEvent? in
+			guard let self: MainWindowController = self, let window: NSWindow = self.window else {
+				return event
+			}
+			guard event.window === window, window.isKeyWindow, window.attachedSheet == nil, !(window.firstResponder is NSText) else {
+				return event
+			}
+			let modifiers: NSEvent.ModifierFlags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+			switch (event.specialKey, modifiers) {
+			case (.some(.f5), []):
+				self.operations.copy()
+			case (.some(.f6), []):
+				self.operations.move()
+			case (.some(.f6), [.shift]):
+				self.operations.rename()
+			case (.some(.f7), []):
+				self.operations.newFolder()
+			case (.some(.f8), []):
+				self.operations.delete()
+			default:
+				return event
+			}
+			return nil
+		}
 	}
 
 	func switchPanel() {
@@ -153,12 +251,17 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 		splitView.addArrangedSubview(devicePanel.view)
 		localPanel.setHeader(localRootControl)
 		devicePanel.setHeader(deviceHeader)
+		buttonBar.translatesAutoresizingMaskIntoConstraints = false
 		contentView.addSubview(splitView)
+		contentView.addSubview(buttonBar)
 		NSLayoutConstraint.activate([
 			splitView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
 			splitView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 6),
 			splitView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -6),
-			splitView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+			buttonBar.topAnchor.constraint(equalTo: splitView.bottomAnchor, constant: 8),
+			buttonBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 10),
+			buttonBar.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -10),
+			buttonBar.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
 		])
 		window?.contentView = contentView
 	}
@@ -184,6 +287,12 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 			}
 			panel.onTab = { [weak self] () -> Void in
 				self?.switchPanel()
+			}
+			panel.onSelectionChange = { [weak self] () -> Void in
+				self?.operationStateDidChange()
+			}
+			panel.onRenameRequest = { [weak self, unowned panel] (item: FileItem, newName: String) -> Void in
+				self?.operations.performRename(in: panel, item: item, newName: newName)
 			}
 		}
 		localRootControl.onChooseRoot = { [weak self] (path: String) -> Void in

@@ -12,6 +12,16 @@ enum MainMenu {
 		appMenu.addItem(withTitle: String(localized: "Quit ADB Commander"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 		addSubmenu(appMenu, title: "ADB Commander", to: mainMenu)
 
+		let fileMenu: NSMenu = NSMenu(title: String(localized: "File"))
+		add(String(localized: "Copy (F5)"), #selector(MainWindowController.copyItems(_:)), "c", [.command, .shift], target: windowController, to: fileMenu)
+		add(String(localized: "Move (F6)"), #selector(MainWindowController.moveItems(_:)), "m", [.command, .shift], target: windowController, to: fileMenu)
+		add(String(localized: "New Folder (F7)"), #selector(MainWindowController.newFolder(_:)), "n", [.command, .shift], target: windowController, to: fileMenu)
+		add(String(localized: "Delete (F8)"), #selector(MainWindowController.deleteItems(_:)), "\u{8}", [.command], target: windowController, to: fileMenu)
+		add(String(localized: "Rename (⇧F6)"), #selector(MainWindowController.renameItem(_:)), "", [], target: windowController, to: fileMenu)
+		fileMenu.addItem(.separator())
+		fileMenu.addItem(withTitle: String(localized: "Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+		addSubmenu(fileMenu, title: String(localized: "File"), to: mainMenu)
+
 		let editMenu: NSMenu = NSMenu(title: String(localized: "Edit"))
 		editMenu.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
 		editMenu.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
