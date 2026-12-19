@@ -40,7 +40,7 @@ You only need to do this once per installed version.
 3. Connect the phone to the Mac and unlock the screen.
 4. Accept the **Allow USB debugging?** prompt. Tick **Always allow from this computer** so it does not ask again.
 
-The phone panel shows what to do next as long as the phone is missing, locked, unauthorized or disconnected.
+The phone panel shows what to do next as long as the phone is missing, has not authorized this Mac, or is offline. A phone that was authorized earlier stays usable while its screen is locked.
 
 ## Using the app
 
@@ -93,27 +93,27 @@ On a MacBook keyboard the F-keys may control brightness and volume instead. Hold
 
 ### Known limitations
 
-- During copying, symbolic links are skipped and reported. They are not followed.
+- Symbolic links inside a copied folder are skipped and reported. They are not followed. A link that you select directly and that points to a folder is copied as that folder.
 - Android does not accept file names that contain a line break. Such files are reported as "Permission denied".
 - Every file is a separate `adb push`/`adb pull` call. Many small files therefore copy at roughly 5-8 files per second. Large files transfer at the speed of the USB link.
 - Folders that Android protects, for example `/data` or other apps' folders under `/sdcard/Android/data`, show a lock icon and cannot be opened without root.
 
 ## Which adb is used
 
-ADB Commander looks for adb in this order and uses the first one that works:
+ADB Commander checks these locations in this order:
 
-1. The path set in **Settings** (⌘,).
-2. `$ANDROID_HOME/platform-tools/adb` or `$ANDROID_SDK_ROOT/platform-tools/adb`.
+1. The path set in **Settings** (⌘,). A change takes effect after you restart the app.
+2. `$ANDROID_HOME/platform-tools/adb` or `$ANDROID_SDK_ROOT/platform-tools/adb`. An app started from Finder or the Dock does not see variables set in your shell profile, so these only apply when you start the app from Terminal (`open -a "ADB Commander"`).
 3. `~/Library/Android/sdk/platform-tools/adb`, the location Android Studio uses.
 4. `/opt/homebrew/bin/adb` and `/usr/local/bin/adb` (Homebrew).
 5. The adb built into the app (`ADB Commander.app/Contents/Helpers/adb`).
 
-The app prefers an adb that is already installed. This way it shares the adb server with Android Studio, scrcpy and the `adb` command line.
+If an adb server is already running, the app uses the first adb in this list whose protocol version matches that server. Otherwise it uses the first adb in the list that runs. The app therefore prefers an adb that is already installed. This way it shares the adb server with Android Studio, scrcpy and the `adb` command line.
 
 **Version conflict.** Only one adb server can run at a time. If a server of a different, incompatible version is already running, for example one started by an old SDK, the phone panel says so and lists the adb copies that were found. The app never stops that server on its own. You can:
 
 - click **Choose adb…** and select an adb that matches the running server, or
-- click **Restart adb server…**. This stops the running server, so other tools using it lose their connection, and starts a new one with the selected adb.
+- click **Restart adb server…**. This stops the running server, so other tools using it lose their connection, and starts a new one with the first adb from the list above. If a transfer is running when another tool replaces the server, the transfer stops with a message instead of fighting over the server.
 
 ## Android File Transfer, Image Capture and adb
 

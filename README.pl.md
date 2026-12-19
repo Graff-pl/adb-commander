@@ -40,7 +40,7 @@ Robisz to raz dla każdej zainstalowanej wersji.
 3. Podłącz telefon do Maca i odblokuj ekran.
 4. Zaakceptuj okno **Zezwolić na debugowanie USB?**. Zaznacz **Zawsze zezwalaj na tym komputerze**, żeby telefon nie pytał przy każdym podłączeniu.
 
-Dopóki telefon nie jest gotowy, panel telefonu podaje następny krok. Dotyczy to stanów: brak telefonu, telefon zablokowany, brak autoryzacji, kabel odłączony.
+Dopóki telefon nie jest gotowy, panel telefonu podaje następny krok. Dotyczy to stanów: brak telefonu, brak autoryzacji tego Maca, telefon offline. Telefon autoryzowany wcześniej działa także przy zablokowanym ekranie.
 
 ## Obsługa
 
@@ -93,27 +93,27 @@ Na klawiaturze MacBooka klawisze F mogą domyślnie sterować jasnością i gło
 
 ### Znane ograniczenia
 
-- Dowiązania symboliczne są przy kopiowaniu pomijane i wymieniane w raporcie. Aplikacja nie kopiuje plików, na które wskazują.
+- Dowiązania symboliczne wewnątrz kopiowanego katalogu są pomijane i wymieniane w raporcie. Aplikacja nie kopiuje plików, na które wskazują. Dowiązanie do katalogu zaznaczone bezpośrednio jest kopiowane jako ten katalog.
 - Android nie przyjmuje nazw plików ze znakiem nowej linii. Taki plik jest zgłaszany jako "Brak uprawnień".
 - Każdy plik to osobne wywołanie `adb push` lub `adb pull`. Duża liczba małych plików kopiuje się więc z prędkością około 5-8 plików na sekundę. Duże pliki przesyłają się z prędkością łącza USB.
 - Katalogi chronione przez Androida, np. `/data` albo katalogi innych aplikacji w `/sdcard/Android/data`, mają ikonę kłódki. Bez roota nie da się ich otworzyć.
 
 ## Które adb jest używane
 
-ADB Commander szuka adb w tej kolejności i używa pierwszego, które działa:
+ADB Commander sprawdza te lokalizacje w podanej kolejności:
 
-1. Ścieżka ustawiona w **Ustawieniach** (⌘,).
-2. `$ANDROID_HOME/platform-tools/adb` albo `$ANDROID_SDK_ROOT/platform-tools/adb`.
+1. Ścieżka ustawiona w **Ustawieniach** (⌘,). Zmiana działa po ponownym uruchomieniu aplikacji.
+2. `$ANDROID_HOME/platform-tools/adb` albo `$ANDROID_SDK_ROOT/platform-tools/adb`. Aplikacja uruchomiona z Findera albo z Docka nie widzi zmiennych ustawionych w profilu powłoki. Te ścieżki działają więc tylko po uruchomieniu aplikacji z terminala (`open -a "ADB Commander"`).
 3. `~/Library/Android/sdk/platform-tools/adb`, czyli lokalizacja używana przez Android Studio.
 4. `/opt/homebrew/bin/adb` i `/usr/local/bin/adb` (Homebrew).
 5. adb wbudowane w aplikację (`ADB Commander.app/Contents/Helpers/adb`).
 
-Aplikacja woli adb już zainstalowane w systemie. Dzięki temu używa tego samego serwera adb co Android Studio, scrcpy i polecenie `adb` w terminalu.
+Jeśli serwer adb już działa, aplikacja wybiera pierwsze adb z tej listy, którego wersja protokołu zgadza się z serwerem. W przeciwnym razie wybiera pierwsze adb z listy, które się uruchamia. W efekcie aplikacja woli adb już zainstalowane w systemie. Dzięki temu używa tego samego serwera adb co Android Studio, scrcpy i polecenie `adb` w terminalu.
 
 **Konflikt wersji.** W danej chwili może działać tylko jeden serwer adb. Jeśli działa już serwer w innej, niezgodnej wersji, np. uruchomiony przez stare SDK, panel telefonu o tym informuje i wymienia znalezione kopie adb. Aplikacja nigdy sama nie zatrzymuje cudzego serwera. Masz dwie możliwości:
 
 - **Wybierz adb…**: wskaż adb zgodne z działającym serwerem;
-- **Uruchom ponownie serwer adb…**: działający serwer zostanie zatrzymany, a nowy uruchomiony z wybranym adb. Inne narzędzia, które używały starego serwera, stracą połączenie.
+- **Uruchom ponownie serwer adb…**: działający serwer zostanie zatrzymany, a nowy uruchomiony z pierwszym adb z listy powyżej. Inne narzędzia, które używały starego serwera, stracą połączenie. Jeśli w trakcie kopiowania inne narzędzie zastąpi serwer, kopiowanie zatrzyma się z komunikatem, zamiast walczyć o serwer.
 
 ## Android File Transfer, Pobieranie obrazów i adb
 
