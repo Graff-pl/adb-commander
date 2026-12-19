@@ -7,6 +7,7 @@ public struct AdbFileSystemProvider: FileSystemProvider {
 		self.serial = serial
 	}
 
+	@concurrent
 	public func listDirectory(_ path: String) async throws -> [FileItem] {
 		let result: CommandResult = try await client.shell(serial: serial, script: DeviceListingCommand.listScript(directory: path))
 		let items: [FileItem] = DeviceListingParser.parse(result.stdoutText, directory: path)
@@ -16,6 +17,7 @@ public struct AdbFileSystemProvider: FileSystemProvider {
 		return items
 	}
 
+	@concurrent
 	public func itemInfo(_ path: String) async throws -> FileItem? {
 		let result: CommandResult = try await client.shell(serial: serial, script: DeviceListingCommand.statScript(path: path))
 		if result.exitCode != 0 {

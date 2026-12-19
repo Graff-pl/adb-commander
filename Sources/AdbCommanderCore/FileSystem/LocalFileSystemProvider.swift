@@ -4,6 +4,7 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 	public init() {
 	}
 
+	@concurrent
 	public func listDirectory(_ path: String) async throws -> [FileItem] {
 		let names: [String]
 		do {
@@ -20,10 +21,12 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 		return items
 	}
 
+	@concurrent
 	public func itemInfo(_ path: String) async throws -> FileItem? {
 		return try readItem(path)
 	}
 
+	@concurrent
 	public func createDirectory(_ path: String) async throws {
 		if try readItem(path) != nil {
 			throw FileSystemError.alreadyExists(path: path)
@@ -35,6 +38,7 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 		}
 	}
 
+	@concurrent
 	public func delete(_ paths: [String]) async throws {
 		for path: String in paths {
 			do {
@@ -45,6 +49,7 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 		}
 	}
 
+	@concurrent
 	public func rename(_ path: String, to newName: String) async throws {
 		try FileNameValidator.validate(newName)
 		let target: String = RemotePath.join(RemotePath.parent(path), newName)
@@ -59,33 +64,29 @@ public struct LocalFileSystemProvider: FileSystemProvider {
 	}
 
 	private func readItem(_ path: String) throws -> FileItem? {
-		let attributes: [FileAttributeKey: Any]
-		do {
-			attributes = try FileManager.default.attributesOfItem(atPath: path)
-		} catch {
-			let mapped: FileSystemError = LocalFileSystemProvider.mapError(error, path: path)
-			if case .notFound = mapped {
+		var info: stat = stat()
+		if lstat(path, &info) != 0 {
+			let code: Int32 = errno
+			if code == ENOENT || code == ENOTDIR {
 				return nil
 			}
-			throw mapped
+			throw LocalFileSystemProvider.mapError(NSError(domain: NSPOSIXErrorDomain, code: Int(code)), path: path)
 		}
-		let type: FileAttributeType? = attributes[.type] as? FileAttributeType
 		let kind: FileItemKind
-		switch type {
-		case FileAttributeType.typeDirectory:
+		switch info.st_mode & S_IFMT {
+		case S_IFDIR:
 			kind = .directory
-		case FileAttributeType.typeRegular:
+		case S_IFREG:
 			kind = .file
-		case FileAttributeType.typeSymbolicLink:
-			var isDirectory: ObjCBool = false
-			let exists: Bool = FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
-			kind = .symlink(targetIsDirectory: exists && isDirectory.boolValue)
+		case S_IFLNK:
+			var target: stat = stat()
+			let targetIsDirectory: Bool = fstatat(AT_FDCWD, path, &target, 0) == 0 && (target.st_mode & S_IFMT) == S_IFDIR
+			kind = .symlink(targetIsDirectory: targetIsDirectory)
 		default:
 			kind = .other
 		}
-		let size: Int64 = (attributes[.size] as? NSNumber)?.int64Value ?? 0
-		let modified: Date = (attributes[.modificationDate] as? Date) ?? Date(timeIntervalSince1970: 0)
-		return FileItem(path: path, name: RemotePath.lastComponent(path), kind: kind, size: size, modified: modified, permissions: nil)
+		let modified: Date = Date(timeIntervalSince1970: TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1_000_000_000)
+		return FileItem(path: path, name: RemotePath.lastComponent(path), kind: kind, size: Int64(info.st_size), modified: modified, permissions: nil)
 	}
 
 	static func mapError(_ error: Error, path: String) -> FileSystemError {

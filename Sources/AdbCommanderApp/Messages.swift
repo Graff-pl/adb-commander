@@ -1,0 +1,32 @@
+import AdbCommanderCore
+import Foundation
+
+enum Messages {
+	static func text(for error: Error) -> String {
+		guard let error: FileSystemError = error as? FileSystemError else {
+			return error.localizedDescription
+		}
+		switch error {
+		case .permissionDenied(let path):
+			return String(format: String(localized: "Permission denied: %@"), path)
+		case .notFound(let path):
+			return String(format: String(localized: "Not found: %@"), path)
+		case .alreadyExists(let path):
+			return String(format: String(localized: "An item with this name already exists: %@"), path)
+		case .noSpace(let path):
+			return String(format: String(localized: "Not enough free space: %@"), path)
+		case .deviceDisconnected:
+			return String(localized: "The phone was disconnected.")
+		case .deviceUnauthorized:
+			return String(localized: "The phone did not authorize this Mac. Unlock it and accept the USB debugging prompt.")
+		case .outsideSandbox(let path):
+			return String(format: String(localized: "Operation outside the allowed folder: %@"), path)
+		case .verificationFailed(let path):
+			return String(format: String(localized: "The copied file has a different size: %@"), path)
+		case .invalidName(let name):
+			return String(format: String(localized: "Invalid name: “%@”"), name)
+		case .commandFailed(let message):
+			return message
+		}
+	}
+}
