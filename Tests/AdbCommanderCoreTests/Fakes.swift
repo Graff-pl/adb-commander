@@ -392,3 +392,11 @@ final class ProgressRecorder: @unchecked Sendable {
 		return lock.withLock { () -> TransferProgress? in values.last }
 	}
 }
+
+struct FakeServerProbe: AdbServerProbing {
+	let version: Int?
+
+	func serverProtocolVersion() async throws -> Int? {
+		return version
+	}
+}
