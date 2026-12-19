@@ -292,3 +292,42 @@ final class InMemoryFileSystemProvider: FileSystemProvider, @unchecked Sendable 
 		}
 	}
 }
+
+final class FakeFileTransferrer: FileTransferring, @unchecked Sendable {
+	private let local: InMemoryFileSystemProvider
+	private let device: InMemoryFileSystemProvider
+	private let truncatesTo: Int64?
+	private let failsAt: String?
+	private let failure: (any Error & Sendable)?
+	private let writesPartialBeforeFailing: Bool
+
+	init(local: InMemoryFileSystemProvider = InMemoryFileSystemProvider(), device: InMemoryFileSystemProvider = InMemoryFileSystemProvider(), truncatesTo: Int64? = nil, failsAt: String? = nil, failure: (any Error & Sendable)? = nil, writesPartialBeforeFailing: Bool = false) {
+		self.local = local
+		self.device = device
+		self.truncatesTo = truncatesTo
+		self.failsAt = failsAt
+		self.failure = failure
+		self.writesPartialBeforeFailing = writesPartialBeforeFailing
+	}
+
+	func push(localPath: String, remotePath: String) async throws {
+		try await copy(from: local, sourcePath: localPath, to: device, targetPath: remotePath)
+	}
+
+	func pull(remotePath: String, localPath: String) async throws {
+		try await copy(from: device, sourcePath: remotePath, to: local, targetPath: localPath)
+	}
+
+	private func copy(from source: InMemoryFileSystemProvider, sourcePath: String, to target: InMemoryFileSystemProvider, targetPath: String) async throws {
+		if sourcePath == failsAt, let failure: any Error & Sendable = failure {
+			if writesPartialBeforeFailing {
+				try target.writeFile(targetPath, size: 1)
+			}
+			throw failure
+		}
+		guard let item: FileItem = try await source.itemInfo(sourcePath) else {
+			throw FileSystemError.notFound(path: sourcePath)
+		}
+		try target.writeFile(targetPath, size: truncatesTo ?? item.size)
+	}
+}
