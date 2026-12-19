@@ -139,3 +139,156 @@ final class FakeAdbHostServer: @unchecked Sendable {
 		finished.signal()
 	}
 }
+
+enum TempDirectory {
+	static func make() throws -> String {
+		let path: String = RemotePath.join(FileManager.default.temporaryDirectory.path, "adb-commander-tests/\(UUID().uuidString)")
+		try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
+		return path
+	}
+}
+
+final class InMemoryFileSystemProvider: FileSystemProvider, @unchecked Sendable {
+	private enum Entry {
+		case directory
+		case file(size: Int64)
+		case symlink(target: String)
+	}
+
+	private let lock: NSLock = NSLock()
+	private var entries: [String: Entry] = ["/": .directory]
+	private let errors: [String: FileSystemError]
+	private let modified: Date = Date(timeIntervalSince1970: 1_700_000_000)
+
+	init(directories: Set<String> = [], files: [String: Int64] = [:], symlinks: [String: String] = [:], errors: [String: FileSystemError] = [:]) {
+		self.errors = errors
+		for directory: String in directories {
+			addDirectoryWithAncestors(directory)
+		}
+		for (path, size): (String, Int64) in files {
+			addDirectoryWithAncestors(RemotePath.parent(path))
+			entries[path] = .file(size: size)
+		}
+		for (path, target): (String, String) in symlinks {
+			addDirectoryWithAncestors(RemotePath.parent(path))
+			entries[path] = .symlink(target: target)
+		}
+	}
+
+	private func addDirectoryWithAncestors(_ path: String) {
+		var current: String = path
+		while current != "/" {
+			if entries[current] == nil {
+				entries[current] = .directory
+			}
+			current = RemotePath.parent(current)
+		}
+	}
+
+	private func checkError(_ path: String) throws {
+		if let error: FileSystemError = errors[path] {
+			throw error
+		}
+	}
+
+	private func makeItem(_ path: String, _ entry: Entry) -> FileItem {
+		let name: String = RemotePath.lastComponent(path)
+		switch entry {
+		case .directory:
+			return FileItem(path: path, name: name, kind: .directory, size: 0, modified: modified, permissions: nil)
+		case .file(let size):
+			return FileItem(path: path, name: name, kind: .file, size: size, modified: modified, permissions: nil)
+		case .symlink(let target):
+			let targetIsDirectory: Bool
+			if case .directory = entries[target] {
+				targetIsDirectory = true
+			} else {
+				targetIsDirectory = false
+			}
+			return FileItem(path: path, name: name, kind: .symlink(targetIsDirectory: targetIsDirectory), size: 0, modified: modified, permissions: nil)
+		}
+	}
+
+	func listDirectory(_ path: String) async throws -> [FileItem] {
+		try checkError(path)
+		return try lock.withLock { () -> [FileItem] in
+			var directory: String = path
+			if case .symlink(let target) = entries[path] {
+				directory = target
+			}
+			guard case .directory = entries[directory] else {
+				throw FileSystemError.notFound(path: path)
+			}
+			return entries.compactMap { (entryPath: String, entry: Entry) -> FileItem? in
+				guard entryPath != "/", RemotePath.parent(entryPath) == directory else {
+					return nil
+				}
+				let item: FileItem = makeItem(entryPath, entry)
+				return FileItem(path: RemotePath.join(path, item.name), name: item.name, kind: item.kind, size: item.size, modified: item.modified, permissions: nil)
+			}.sorted { (left: FileItem, right: FileItem) -> Bool in left.name < right.name }
+		}
+	}
+
+	func itemInfo(_ path: String) async throws -> FileItem? {
+		try checkError(path)
+		return lock.withLock { () -> FileItem? in
+			entries[path].map { (entry: Entry) -> FileItem in makeItem(path, entry) }
+		}
+	}
+
+	func createDirectory(_ path: String) async throws {
+		try checkError(path)
+		try lock.withLock {
+			if entries[path] != nil {
+				throw FileSystemError.alreadyExists(path: path)
+			}
+			guard case .directory = entries[RemotePath.parent(path)] else {
+				throw FileSystemError.notFound(path: RemotePath.parent(path))
+			}
+			entries[path] = .directory
+		}
+	}
+
+	func delete(_ paths: [String]) async throws {
+		for path: String in paths {
+			try checkError(path)
+		}
+		lock.withLock {
+			for path: String in paths {
+				for key: String in entries.keys where key == path || RemotePath.isInside(key, base: path) {
+					entries[key] = nil
+				}
+			}
+		}
+	}
+
+	func rename(_ path: String, to newName: String) async throws {
+		try checkError(path)
+		if newName.isEmpty || newName.contains("/") || newName == "." || newName == ".." {
+			throw FileSystemError.invalidName(newName)
+		}
+		let target: String = RemotePath.join(RemotePath.parent(path), newName)
+		try lock.withLock {
+			guard entries[path] != nil else {
+				throw FileSystemError.notFound(path: path)
+			}
+			if entries[target] != nil {
+				throw FileSystemError.alreadyExists(path: target)
+			}
+			for key: String in entries.keys where key == path || RemotePath.isInside(key, base: path) {
+				let renamed: String = target + key.dropFirst(path.count)
+				entries[renamed] = entries[key]
+				entries[key] = nil
+			}
+		}
+	}
+
+	func writeFile(_ path: String, size: Int64) throws {
+		try lock.withLock {
+			guard case .directory = entries[RemotePath.parent(path)] else {
+				throw FileSystemError.notFound(path: RemotePath.parent(path))
+			}
+			entries[path] = .file(size: size)
+		}
+	}
+}
