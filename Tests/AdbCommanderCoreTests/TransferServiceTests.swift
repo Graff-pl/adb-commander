@@ -124,3 +124,59 @@ import Testing
 	#expect(try await env.local.itemInfo("/Users/k/B/x.jpg")?.size == 5)
 	#expect(try await env.device.itemInfo("/sdcard/x.jpg")?.size == 2)
 }
+
+private struct CancellationHonoringProvider: FileSystemProvider {
+	let wrapped: InMemoryFileSystemProvider
+
+	func listDirectory(_ path: String) async throws -> [FileItem] {
+		try Task.checkCancellation()
+		return try await wrapped.listDirectory(path)
+	}
+
+	func itemInfo(_ path: String) async throws -> FileItem? {
+		try Task.checkCancellation()
+		return try await wrapped.itemInfo(path)
+	}
+
+	func createDirectory(_ path: String) async throws {
+		try Task.checkCancellation()
+		try await wrapped.createDirectory(path)
+	}
+
+	func delete(_ paths: [String]) async throws {
+		try Task.checkCancellation()
+		try await wrapped.delete(paths)
+	}
+
+	func rename(_ path: String, to newName: String) async throws {
+		try Task.checkCancellation()
+		try await wrapped.rename(path, to: newName)
+	}
+}
+
+private struct CancelMidPushTransferrer: FileTransferring {
+	let device: InMemoryFileSystemProvider
+
+	func push(localPath: String, remotePath: String) async throws {
+		try device.writeFile(remotePath, size: 1)
+		withUnsafeCurrentTask { (task: UnsafeCurrentTask?) -> Void in
+			task?.cancel()
+		}
+		throw CancellationError()
+	}
+
+	func pull(remotePath: String, localPath: String) async throws {
+		throw CancellationError()
+	}
+}
+
+@Test func cancelledPushRemovesPartialFileEvenThoughTaskIsCancelled() async throws {
+	let local: InMemoryFileSystemProvider = InMemoryFileSystemProvider(files: ["/Users/k/big.bin": 100])
+	let device: InMemoryFileSystemProvider = InMemoryFileSystemProvider(directories: ["/sdcard"])
+	let service: TransferService = TransferService(localProvider: local, deviceProvider: CancellationHonoringProvider(wrapped: device), transferrer: CancelMidPushTransferrer(device: device))
+	let report: TransferReport = await Task {
+		await service.run(TransferRequest(kind: .copy, from: .local, sources: [.file("/Users/k/big.bin", size: 100)], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	}.value
+	#expect(report.wasCancelled)
+	#expect(try await device.itemInfo("/sdcard/big.bin") == nil)
+}

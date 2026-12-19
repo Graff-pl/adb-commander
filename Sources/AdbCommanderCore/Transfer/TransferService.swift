@@ -160,13 +160,13 @@ public struct TransferService: Sendable {
 			state.completedPaths.insert(step.sourcePath)
 			return .continueRun
 		} catch is CancellationError {
-			try? await target.delete([step.targetPath])
+			await TransferService.removePartial(step.targetPath, target: target)
 			state.forget(step.targetPath)
 			state.wasCancelled = true
 			state.incompleteItems.insert(step.topLevelIndex)
 			return .stopRun
 		} catch {
-			try? await target.delete([step.targetPath])
+			await TransferService.removePartial(step.targetPath, target: target)
 			state.forget(step.targetPath)
 			let mapped: FileSystemError = TransferService.map(error)
 			state.failures.append(TransferFailure(path: step.sourcePath, error: mapped))
@@ -197,6 +197,13 @@ public struct TransferService: Sendable {
 		case .device:
 			return deviceProvider
 		}
+	}
+
+	private static func removePartial(_ path: String, target: any FileSystemProvider) async {
+		let cleanup: Task<Void, Never> = Task.detached {
+			try? await target.delete([path])
+		}
+		await cleanup.value
 	}
 
 	private static func map(_ error: Error) -> FileSystemError {
