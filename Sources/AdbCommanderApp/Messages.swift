@@ -25,6 +25,8 @@ enum Messages {
 			return String(format: String(localized: "The copied file has a different size: %@"), path)
 		case .invalidName(let name):
 			return String(format: String(localized: "Invalid name: “%@”"), name)
+		case .adbServerConflict(let serverProtocolVersion):
+			return String(format: String(localized: "Another tool replaced the adb server (server protocol %d). The operation was stopped."), serverProtocolVersion)
 		case .commandFailed(let message):
 			return message
 		}

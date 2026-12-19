@@ -214,7 +214,12 @@ public struct TransferService: Sendable {
 	}
 
 	private static func stopsRun(_ error: FileSystemError) -> Bool {
-		return error == .deviceDisconnected || error == .deviceUnauthorized
+		switch error {
+		case .deviceDisconnected, .deviceUnauthorized, .adbServerConflict:
+			return true
+		default:
+			return false
+		}
 	}
 }
 

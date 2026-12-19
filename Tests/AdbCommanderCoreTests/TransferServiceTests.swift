@@ -180,3 +180,12 @@ private struct CancelMidPushTransferrer: FileTransferring {
 	#expect(report.wasCancelled)
 	#expect(try await device.itemInfo("/sdcard/big.bin") == nil)
 }
+
+@Test func adbServerConflictStopsTheRun() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/d/a": 1, "/Users/k/d/b": 1], deviceDirectories: ["/sdcard"], transferrerFailsAt: "/Users/k/d/a", failure: .adbServerConflict(serverProtocolVersion: 40))
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.failures.count == 1)
+	#expect(report.completedFiles == 0)
+	#expect(try await env.device.itemInfo("/sdcard/d/b") == nil)
+	#expect(report.deletedSources.isEmpty)
+}

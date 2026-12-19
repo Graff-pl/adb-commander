@@ -8,5 +8,6 @@ public enum FileSystemError: Error, Sendable, Equatable {
 	case outsideSandbox(path: String)
 	case verificationFailed(path: String)
 	case invalidName(String)
+	case adbServerConflict(serverProtocolVersion: Int)
 	case commandFailed(message: String)
 }

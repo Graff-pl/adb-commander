@@ -138,7 +138,8 @@ final class OperationCoordinator {
 		guard let localProvider: any FileSystemProvider = windowController.localPanel.provider, let deviceProvider: any FileSystemProvider = windowController.devicePanel.provider, let client: AdbClient = windowController.session.client, let serial: String = windowController.devicePanel.deviceSerial else {
 			return
 		}
-		let service: TransferService = TransferService(localProvider: localProvider, deviceProvider: deviceProvider, transferrer: AdbFileTransferrer(client: client, serial: serial))
+		let serverGuard: AdbServerGuard? = windowController.session.activeVersion.map { (version: AdbVersion) -> AdbServerGuard in AdbServerGuard(probe: AdbServerProbe(), expectedProtocolVersion: version.protocolVersion) }
+		let service: TransferService = TransferService(localProvider: localProvider, deviceProvider: deviceProvider, transferrer: AdbFileTransferrer(client: client, serial: serial, serverGuard: serverGuard))
 		let request: TransferRequest = TransferRequest(kind: kind, from: side, sources: SelectionNormalizer.normalize(sources), targetDirectory: targetDirectory)
 		let sourcePanel: PanelViewController = side == .local ? windowController.localPanel : windowController.devicePanel
 		let targetPanel: PanelViewController = side == .local ? windowController.devicePanel : windowController.localPanel

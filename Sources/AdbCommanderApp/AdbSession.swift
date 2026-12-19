@@ -17,6 +17,13 @@ final class AdbSession {
 	private var observers: [() -> Void] = []
 	private var monitorTask: Task<Void, Never>?
 
+	var activeVersion: AdbVersion? {
+		if case .ready(let candidate) = resolution {
+			return candidate.version
+		}
+		return nil
+	}
+
 	func addObserver(_ observer: @escaping () -> Void) {
 		observers.append(observer)
 	}

@@ -91,6 +91,16 @@
         }
       }
     },
+    "Another tool replaced the adb server (server protocol %d). The operation was stopped.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne narzędzie zastąpiło serwer adb (protokół serwera %d). Operacja została zatrzymana."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "pl": {
