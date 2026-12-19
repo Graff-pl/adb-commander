@@ -5,3 +5,4 @@ vendor/
 xcuserdata/
 .swiftpm/xcode/xcuserdata/
 .superpowers/
+dist/

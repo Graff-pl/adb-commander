@@ -1,3 +1,5 @@
+import Foundation
+
 public struct TransferService: Sendable {
 	private let localProvider: any FileSystemProvider
 	private let deviceProvider: any FileSystemProvider
@@ -45,7 +47,7 @@ public struct TransferService: Sendable {
 			case .makeDirectory:
 				outcome = await makeDirectory(step, target: target, resolver: &resolver, askConflict: askConflict, state: &state)
 			case .copyFile(let size):
-				outcome = await copyFile(step, size: size, from: request.from, target: target, resolver: &resolver, askConflict: askConflict, state: &state)
+				outcome = await copyFile(step, size: size, from: request.from, verifiesCopies: request.kind == .move, target: target, resolver: &resolver, askConflict: askConflict, state: &state)
 				if state.completedPaths.contains(step.sourcePath) {
 					onProgress(TransferProgress(currentPath: step.sourcePath, filesDone: state.completedFiles, totalFiles: plan.totalFiles, bytesDone: state.bytesDone, totalBytes: plan.totalBytes))
 				}
@@ -73,8 +75,8 @@ public struct TransferService: Sendable {
 
 	private func makeDirectory(_ step: TransferStep, target: any FileSystemProvider, resolver: inout ConflictResolver, askConflict: @escaping @Sendable (Conflict) async -> ConflictChoice, state: inout RunState) async -> StepOutcome {
 		do {
-			guard let existing: FileItem = try await target.itemInfo(step.targetPath) else {
-				try await target.createDirectory(step.targetPath)
+			guard let existing: FileItem = try await existingItem(at: step.targetPath, target: target, state: &state) else {
+				try await createDirectory(step.targetPath, target: target, state: &state)
 				return .continueRun
 			}
 			if existing.isDirectoryLike {
@@ -83,7 +85,8 @@ public struct TransferService: Sendable {
 			switch await resolver.resolve(Conflict(sourcePath: step.sourcePath, existing: existing), ask: askConflict) {
 			case .replace:
 				try await target.delete([step.targetPath])
-				try await target.createDirectory(step.targetPath)
+				state.forget(step.targetPath)
+				try await createDirectory(step.targetPath, target: target, state: &state)
 				return .continueRun
 			case .skip:
 				state.skippedPaths.append(step.sourcePath)
@@ -106,12 +109,13 @@ public struct TransferService: Sendable {
 		}
 	}
 
-	private func copyFile(_ step: TransferStep, size: Int64, from side: PanelSide, target: any FileSystemProvider, resolver: inout ConflictResolver, askConflict: @escaping @Sendable (Conflict) async -> ConflictChoice, state: inout RunState) async -> StepOutcome {
+	private func copyFile(_ step: TransferStep, size: Int64, from side: PanelSide, verifiesCopies: Bool, target: any FileSystemProvider, resolver: inout ConflictResolver, askConflict: @escaping @Sendable (Conflict) async -> ConflictChoice, state: inout RunState) async -> StepOutcome {
 		do {
-			if let existing: FileItem = try await target.itemInfo(step.targetPath) {
+			if let existing: FileItem = try await existingItem(at: step.targetPath, target: target, state: &state) {
 				switch await resolver.resolve(Conflict(sourcePath: step.sourcePath, existing: existing), ask: askConflict) {
 				case .replace:
 					try await target.delete([step.targetPath])
+					state.forget(step.targetPath)
 				case .skip:
 					state.skippedPaths.append(step.sourcePath)
 					state.incompleteItems.insert(step.topLevelIndex)
@@ -137,26 +141,46 @@ public struct TransferService: Sendable {
 			case .device:
 				try await transferrer.pull(remotePath: step.sourcePath, localPath: step.targetPath)
 			}
-			let copied: FileItem? = try await target.itemInfo(step.targetPath)
-			guard copied?.size == size else {
-				throw FileSystemError.verificationFailed(path: step.targetPath)
+			if verifiesCopies {
+				let copied: FileItem? = try await target.itemInfo(step.targetPath)
+				guard copied?.size == size else {
+					throw FileSystemError.verificationFailed(path: step.targetPath)
+				}
 			}
+			state.remember(FileItem(path: step.targetPath, name: RemotePath.lastComponent(step.targetPath), kind: .file, size: size, modified: .now, permissions: nil))
 			state.completedFiles += 1
 			state.bytesDone += size
 			state.completedPaths.insert(step.sourcePath)
 			return .continueRun
 		} catch is CancellationError {
 			try? await target.delete([step.targetPath])
+			state.forget(step.targetPath)
 			state.wasCancelled = true
 			state.incompleteItems.insert(step.topLevelIndex)
 			return .stopRun
 		} catch {
 			try? await target.delete([step.targetPath])
+			state.forget(step.targetPath)
 			let mapped: FileSystemError = TransferService.map(error)
 			state.failures.append(TransferFailure(path: step.sourcePath, error: mapped))
 			state.incompleteItems.insert(step.topLevelIndex)
 			return TransferService.stopsRun(mapped) ? .stopRun : .continueRun
 		}
+	}
+
+	private func existingItem(at path: String, target: any FileSystemProvider, state: inout RunState) async throws -> FileItem? {
+		let parent: String = RemotePath.parent(path)
+		if state.targetListings[parent] == nil {
+			let items: [FileItem] = try await target.listDirectory(parent)
+			state.targetListings[parent] = Dictionary(items.map { (item: FileItem) -> (String, FileItem) in (item.name, item) }, uniquingKeysWith: { (first: FileItem, _: FileItem) -> FileItem in first })
+		}
+		return state.targetListings[parent]?[RemotePath.lastComponent(path)]
+	}
+
+	private func createDirectory(_ path: String, target: any FileSystemProvider, state: inout RunState) async throws {
+		try await target.createDirectory(path)
+		state.remember(FileItem(path: path, name: RemotePath.lastComponent(path), kind: .directory, size: 0, modified: .now, permissions: nil))
+		state.targetListings[path] = [:]
 	}
 
 	private func provider(for side: PanelSide) -> any FileSystemProvider {
@@ -194,4 +218,19 @@ private struct RunState {
 	var incompleteItems: Set<Int> = []
 	var skippedSubtrees: [String] = []
 	var wasCancelled: Bool = false
+	var targetListings: [String: [String: FileItem]] = [:]
+
+	mutating func remember(_ item: FileItem) {
+		let parent: String = RemotePath.parent(item.path)
+		if targetListings[parent] != nil {
+			targetListings[parent]?[item.name] = item
+		}
+	}
+
+	mutating func forget(_ path: String) {
+		targetListings[RemotePath.parent(path)]?[RemotePath.lastComponent(path)] = nil
+		for key: String in targetListings.keys where RemotePath.isInside(key, base: path) {
+			targetListings[key] = nil
+		}
+	}
 }

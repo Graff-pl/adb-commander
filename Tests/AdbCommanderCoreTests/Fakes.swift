@@ -400,3 +400,48 @@ struct FakeServerProbe: AdbServerProbing {
 		return version
 	}
 }
+
+final class CountingFileSystemProvider: FileSystemProvider, @unchecked Sendable {
+	private let wrapped: any FileSystemProvider
+	private let lock: NSLock = NSLock()
+	private var itemInfoCount: Int = 0
+	private var listCount: Int = 0
+
+	init(wrapping: any FileSystemProvider) {
+		self.wrapped = wrapping
+	}
+
+	var itemInfoCalls: Int {
+		return lock.withLock { () -> Int in itemInfoCount }
+	}
+
+	var listDirectoryCalls: Int {
+		return lock.withLock { () -> Int in listCount }
+	}
+
+	func listDirectory(_ path: String) async throws -> [FileItem] {
+		lock.withLock {
+			listCount += 1
+		}
+		return try await wrapped.listDirectory(path)
+	}
+
+	func itemInfo(_ path: String) async throws -> FileItem? {
+		lock.withLock {
+			itemInfoCount += 1
+		}
+		return try await wrapped.itemInfo(path)
+	}
+
+	func createDirectory(_ path: String) async throws {
+		try await wrapped.createDirectory(path)
+	}
+
+	func delete(_ paths: [String]) async throws {
+		try await wrapped.delete(paths)
+	}
+
+	func rename(_ path: String, to newName: String) async throws {
+		try await wrapped.rename(path, to: newName)
+	}
+}

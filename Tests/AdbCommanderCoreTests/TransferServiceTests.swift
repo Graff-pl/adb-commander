@@ -83,3 +83,25 @@ import Testing
 	#expect(report.wasCancelled)
 	#expect(try await env.device.itemInfo("/sdcard/b") == nil)
 }
+
+@Test func copyListsEachTargetDirectoryOnceInsteadOfQueryingEveryFile() async throws {
+	let local: InMemoryFileSystemProvider = InMemoryFileSystemProvider(files: ["/Users/k/d/a": 1, "/Users/k/d/b": 1, "/Users/k/d/sub/c": 1])
+	let device: InMemoryFileSystemProvider = InMemoryFileSystemProvider(directories: ["/sdcard"])
+	let counting: CountingFileSystemProvider = CountingFileSystemProvider(wrapping: device)
+	let service: TransferService = TransferService(localProvider: local, deviceProvider: counting, transferrer: FakeFileTransferrer(local: local, device: device))
+	let report: TransferReport = await service.run(TransferRequest(kind: .copy, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.completedFiles == 3)
+	#expect(counting.itemInfoCalls == 0)
+	#expect(counting.listDirectoryCalls == 1)
+	#expect(try await device.itemInfo("/sdcard/d/sub/c")?.size == 1)
+}
+
+@Test func moveVerifiesEveryCopiedFile() async throws {
+	let local: InMemoryFileSystemProvider = InMemoryFileSystemProvider(files: ["/Users/k/d/a": 1, "/Users/k/d/b": 1])
+	let device: InMemoryFileSystemProvider = InMemoryFileSystemProvider(directories: ["/sdcard"])
+	let counting: CountingFileSystemProvider = CountingFileSystemProvider(wrapping: device)
+	let service: TransferService = TransferService(localProvider: local, deviceProvider: counting, transferrer: FakeFileTransferrer(local: local, device: device))
+	let report: TransferReport = await service.run(TransferRequest(kind: .move, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.deletedSources == ["/Users/k/d"])
+	#expect(counting.itemInfoCalls == 2)
+}
