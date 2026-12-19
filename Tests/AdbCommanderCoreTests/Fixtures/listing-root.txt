@@ -1,0 +1,40 @@
+@@a1a4 30 1640995200 lrw-r--r-- /adb_keys
+@@41ed 2360 1797664337 drwxr-xr-x /apex
+@@a1a4 11 1640995200 lrw-r--r-- /bin
+@@41ed 260 1797664320 drwxr-xr-x /bootstrap-apex
+@@a1a4 50 1640995200 lrw-r--r-- /bugreports
+@@41f8 4096 1792408646 drwxrwx--- /cache
+@@41ed 0 0 drwxr-xr-x /config
+@@a1a4 17 1640995200 lrw-r--r-- /d
+@@41f9 4096 1797664402 drwxrwx--x /data
+@@41ed 27 1640995200 drwxr-xr-x /debug_ramdisk
+@@41ed 6960 1797664403 drwxr-xr-x /dev
+@@81a4 22393 1640995200 -rw-r--r-- /dpolicy_system
+@@41f9 4096 1792408652 drwxrwx--x /efs
+@@a1a4 11 1640995200 lrw-r--r-- /etc
+@@81e8 3680 1640995200 -rwxr-x--- /init.container.rc
+@@81e8 621 1640995200 -rwxr-x--- /init.environ.rc
+@@41ed 420 1797664321 drwxr-xr-x /mnt
+@@41ed 42 1640995200 drwxr-xr-x /odm
+@@41ed 42 1640995200 drwxr-xr-x /odm_dlkm
+@@41ed 27 1640995200 drwxr-xr-x /oem
+@@41fd 4096 1773037399 drwxrwxr-x /omr
+@@41ed 46 1640995200 drwxr-xr-x /optics
+@@41ed 111 1640995200 drwxr-xr-x /prism
+@@416d 0 0 dr-xr-xr-x /proc
+@@41ed 127 1640995200 drwxr-xr-x /product
+@@a1a4 21 1640995200 lrw-r--r-- /sdcard
+@@41ed 27 1640995200 drwxr-xr-x /second_stage_resources
+@@81a4 75 1640995200 -rw-r--r-- /sepolicy_version
+@@41c9 80 1797664321 drwx--x--x /storage
+@@416d 0 0 dr-xr-xr-x /sys
+@@41ed 421 1640995200 drwxr-xr-x /system
+@@a1a4 18 1640995200 lrw-r--r-- /system_ext
+@@41f9 40 1797664320 drwxrwx--x /tmp
+@@41ed 251 1640995200 drwxr-xr-x /vendor
+@@41ed 57 1640995200 drwxr-xr-x /vendor_dlkm
+@L41e9 /bin
+@L416d /d
+@L41ed /etc
+@L45f8 /sdcard
+@L41ed /system_ext

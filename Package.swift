@@ -17,7 +17,8 @@ let package: Package = Package(
 		),
 		.testTarget(
 			name: "AdbCommanderCoreTests",
-			dependencies: ["AdbCommanderCore"]
+			dependencies: ["AdbCommanderCore"],
+			resources: [.copy("Fixtures")]
 		),
 	]
 )
