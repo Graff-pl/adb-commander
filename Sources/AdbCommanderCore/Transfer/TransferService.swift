@@ -82,10 +82,13 @@ public struct TransferService: Sendable {
 			if existing.isDirectoryLike {
 				return .continueRun
 			}
+			if state.wasWritten(existing.path) {
+				throw FileSystemError.alreadyExists(path: existing.path)
+			}
 			switch await resolver.resolve(Conflict(sourcePath: step.sourcePath, existing: existing), ask: askConflict) {
 			case .replace:
-				try await target.delete([step.targetPath])
-				state.forget(step.targetPath)
+				try await target.delete([existing.path])
+				state.forget(existing.path)
 				try await createDirectory(step.targetPath, target: target, state: &state)
 				return .continueRun
 			case .skip:
@@ -112,10 +115,13 @@ public struct TransferService: Sendable {
 	private func copyFile(_ step: TransferStep, size: Int64, from side: PanelSide, verifiesCopies: Bool, target: any FileSystemProvider, resolver: inout ConflictResolver, askConflict: @escaping @Sendable (Conflict) async -> ConflictChoice, state: inout RunState) async -> StepOutcome {
 		do {
 			if let existing: FileItem = try await existingItem(at: step.targetPath, target: target, state: &state) {
+				if state.wasWritten(existing.path) {
+					throw FileSystemError.alreadyExists(path: existing.path)
+				}
 				switch await resolver.resolve(Conflict(sourcePath: step.sourcePath, existing: existing), ask: askConflict) {
 				case .replace:
-					try await target.delete([step.targetPath])
-					state.forget(step.targetPath)
+					try await target.delete([existing.path])
+					state.forget(existing.path)
 				case .skip:
 					state.skippedPaths.append(step.sourcePath)
 					state.incompleteItems.insert(step.topLevelIndex)
@@ -148,6 +154,7 @@ public struct TransferService: Sendable {
 				}
 			}
 			state.remember(FileItem(path: step.targetPath, name: RemotePath.lastComponent(step.targetPath), kind: .file, size: size, modified: .now, permissions: nil))
+			state.markWritten(step.targetPath)
 			state.completedFiles += 1
 			state.bytesDone += size
 			state.completedPaths.insert(step.sourcePath)
@@ -172,9 +179,9 @@ public struct TransferService: Sendable {
 		let parent: String = RemotePath.parent(path)
 		if state.targetListings[parent] == nil {
 			let items: [FileItem] = try await target.listDirectory(parent)
-			state.targetListings[parent] = Dictionary(items.map { (item: FileItem) -> (String, FileItem) in (item.name, item) }, uniquingKeysWith: { (first: FileItem, _: FileItem) -> FileItem in first })
+			state.targetListings[parent] = Dictionary(items.map { (item: FileItem) -> (String, FileItem) in (RunState.foldedName(item.name), item) }, uniquingKeysWith: { (first: FileItem, _: FileItem) -> FileItem in first })
 		}
-		return state.targetListings[parent]?[RemotePath.lastComponent(path)]
+		return state.targetListings[parent]?[RunState.foldedName(RemotePath.lastComponent(path))]
 	}
 
 	private func createDirectory(_ path: String, target: any FileSystemProvider, state: inout RunState) async throws {
@@ -219,16 +226,29 @@ private struct RunState {
 	var skippedSubtrees: [String] = []
 	var wasCancelled: Bool = false
 	var targetListings: [String: [String: FileItem]] = [:]
+	var writtenPaths: Set<String> = []
+
+	static func foldedName(_ name: String) -> String {
+		return name.folding(options: [.caseInsensitive], locale: nil)
+	}
+
+	mutating func markWritten(_ path: String) {
+		writtenPaths.insert(RunState.foldedName(path))
+	}
+
+	func wasWritten(_ path: String) -> Bool {
+		return writtenPaths.contains(RunState.foldedName(path))
+	}
 
 	mutating func remember(_ item: FileItem) {
 		let parent: String = RemotePath.parent(item.path)
 		if targetListings[parent] != nil {
-			targetListings[parent]?[item.name] = item
+			targetListings[parent]?[RunState.foldedName(item.name)] = item
 		}
 	}
 
 	mutating func forget(_ path: String) {
-		targetListings[RemotePath.parent(path)]?[RemotePath.lastComponent(path)] = nil
+		targetListings[RemotePath.parent(path)]?[RunState.foldedName(RemotePath.lastComponent(path))] = nil
 		for key: String in targetListings.keys where RemotePath.isInside(key, base: path) {
 			targetListings[key] = nil
 		}

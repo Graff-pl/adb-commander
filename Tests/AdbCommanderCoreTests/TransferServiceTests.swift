@@ -105,3 +105,22 @@ import Testing
 	#expect(report.deletedSources == ["/Users/k/d"])
 	#expect(counting.itemInfoCalls == 2)
 }
+
+@Test func conflictDetectionIgnoresLetterCase() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/A.JPG": 2], deviceFiles: ["/sdcard/a.jpg": 9])
+	let counter: AskCounter = AskCounter(answer: .skip)
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .local, sources: [.file("/Users/k/A.JPG", size: 2)], targetDirectory: "/sdcard"), askConflict: counter.ask, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(await counter.count == 1)
+	#expect(report.completedFiles == 0)
+	#expect(try await env.device.itemInfo("/sdcard/a.jpg")?.size == 9)
+}
+
+@Test func moveNeverReplacesAFileWrittenEarlierInTheSameRun() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/A/x.jpg": 2, "/Users/k/B/x.jpg": 5], deviceDirectories: ["/sdcard"])
+	let sources: [FileItem] = [.file("/Users/k/A/x.jpg", size: 2), .file("/Users/k/B/x.jpg", size: 5)]
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: sources, targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .replaceAll }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.deletedSources == ["/Users/k/A/x.jpg"])
+	#expect(report.failures == [TransferFailure(path: "/Users/k/B/x.jpg", error: .alreadyExists(path: "/sdcard/x.jpg"))])
+	#expect(try await env.local.itemInfo("/Users/k/B/x.jpg")?.size == 5)
+	#expect(try await env.device.itemInfo("/sdcard/x.jpg")?.size == 2)
+}
