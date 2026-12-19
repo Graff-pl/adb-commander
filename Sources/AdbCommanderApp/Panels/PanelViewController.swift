@@ -286,7 +286,7 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 		outlineView.dataSource = dataSource
 		outlineView.delegate = dataSource
 		outlineView.registerForDraggedTypes([.panelItems, .fileURL])
-		outlineView.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
+		outlineView.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: true)
 		outlineView.setDraggingSourceOperationMask(side == .local ? .copy : [], forLocal: false)
 		outlineView.target = self
 		outlineView.doubleAction = #selector(handleDoubleClick(_:))

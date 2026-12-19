@@ -79,7 +79,24 @@ final class FileOutlineDataSource: NSObject, NSOutlineViewDataSource, NSOutlineV
 		} else if index != NSOutlineViewDropOnItemIndex {
 			outlineView.setDropItem(node, dropChildIndex: NSOutlineViewDropOnItemIndex)
 		}
-		return NSEvent.modifierFlags.contains(.command) ? .move : .copy
+		switch FileOutlineDataSource.transferKind(for: info.draggingSourceOperationMask) {
+		case .some(.copy):
+			return .copy
+		case .some(.move):
+			return .generic
+		case .none:
+			return []
+		}
+	}
+
+	static func transferKind(for mask: NSDragOperation) -> TransferKind? {
+		if mask.contains(.copy) {
+			return .copy
+		}
+		if mask.contains(.generic) || mask.contains(.move) {
+			return .move
+		}
+		return nil
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, acceptDrop info: any NSDraggingInfo, item: Any?, childIndex index: Int) -> Bool {
@@ -92,7 +109,9 @@ final class FileOutlineDataSource: NSObject, NSOutlineViewDataSource, NSOutlineV
 		} else {
 			targetDirectory = TargetResolver.targetDirectory(selected: nil, side: panel.side, panelRootPath: panel.panelRootPath)
 		}
-		let kind: TransferKind = NSEvent.modifierFlags.contains(.command) ? .move : .copy
+		guard let kind: TransferKind = FileOutlineDataSource.transferKind(for: info.draggingSourceOperationMask) else {
+			return false
+		}
 		panel.onDrop?(source.0, source.1, targetDirectory, kind)
 		return true
 	}
