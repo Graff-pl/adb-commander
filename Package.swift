@@ -15,5 +15,9 @@ let package: Package = Package(
 			name: "AdbCommanderApp",
 			dependencies: ["AdbCommanderCore"]
 		),
+		.testTarget(
+			name: "AdbCommanderCoreTests",
+			dependencies: ["AdbCommanderCore"]
+		),
 	]
 )
