@@ -70,3 +70,32 @@ import Testing
 	#expect(model.loadedNode(atPath: "/sdcard/DCIM")?.item.name == "DCIM")
 	#expect(model.loadedNode(atPath: "/nope") == nil)
 }
+
+@MainActor @Test func visibleChildrenIsCheapWhenCalledOncePerRow() async {
+	var files: [String: Int64] = [:]
+	for index: Int in 0..<1_000 {
+		files["/r/IMG_\(index).jpg"] = 1
+	}
+	let provider: InMemoryFileSystemProvider = InMemoryFileSystemProvider(files: files)
+	let model: FileTreeModel = FileTreeModel(provider: provider, rootPath: "/r")
+	await model.loadChildren(of: model.root)
+	let clock: ContinuousClock = ContinuousClock()
+	let elapsed: Duration = clock.measure {
+		for index: Int in 0..<1_000 {
+			_ = model.visibleChildren(of: model.root)[index]
+		}
+	}
+	#expect(elapsed < .milliseconds(200))
+}
+
+@MainActor @Test func visibleChildrenFollowsHiddenToggleAndRefresh() async {
+	let provider: InMemoryFileSystemProvider = InMemoryFileSystemProvider(files: ["/r/a.txt": 1, "/r/.env": 1])
+	let model: FileTreeModel = FileTreeModel(provider: provider, rootPath: "/r")
+	await model.loadChildren(of: model.root)
+	#expect(model.visibleChildren(of: model.root).map(\.item.name) == ["a.txt"])
+	model.showsHiddenFiles = true
+	#expect(model.visibleChildren(of: model.root).map(\.item.name) == [".env", "a.txt"])
+	try? await provider.createDirectory("/r/b")
+	await model.refresh(model.root)
+	#expect(model.visibleChildren(of: model.root).map(\.item.name) == ["b", ".env", "a.txt"])
+}

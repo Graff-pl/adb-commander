@@ -3,7 +3,12 @@ import Foundation
 @MainActor
 public final class FileTreeNode {
 	public fileprivate(set) var item: FileItem
-	public fileprivate(set) var children: [FileTreeNode]?
+	public fileprivate(set) var children: [FileTreeNode]? {
+		didSet {
+			sortedChildren = nil
+		}
+	}
+	fileprivate var sortedChildren: (includesHidden: Bool, nodes: [FileTreeNode])?
 	public fileprivate(set) var loadError: FileSystemError?
 	public fileprivate(set) weak var parent: FileTreeNode?
 
@@ -44,14 +49,19 @@ public final class FileTreeModel {
 	}
 
 	public func visibleChildren(of node: FileTreeNode) -> [FileTreeNode] {
+		if let cached: (includesHidden: Bool, nodes: [FileTreeNode]) = node.sortedChildren, cached.includesHidden == showsHiddenFiles {
+			return cached.nodes
+		}
 		let children: [FileTreeNode] = node.children ?? []
 		let filtered: [FileTreeNode] = showsHiddenFiles ? children : children.filter { (child: FileTreeNode) -> Bool in !child.item.isHidden }
-		return filtered.sorted { (left: FileTreeNode, right: FileTreeNode) -> Bool in
+		let sorted: [FileTreeNode] = filtered.sorted { (left: FileTreeNode, right: FileTreeNode) -> Bool in
 			if left.item.isDirectoryLike != right.item.isDirectoryLike {
 				return left.item.isDirectoryLike
 			}
 			return left.item.name.localizedStandardCompare(right.item.name) == .orderedAscending
 		}
+		node.sortedChildren = (includesHidden: showsHiddenFiles, nodes: sorted)
+		return sorted
 	}
 
 	public func reveal(path: String) async throws -> [FileTreeNode] {
