@@ -7,8 +7,8 @@ final class DevicePanelHeaderView: NSView {
 	var onChooseAdb: (() -> Void)?
 	var onRestartServer: (() -> Void)?
 	private let popup: NSPopUpButton = NSPopUpButton(frame: .zero, pullsDown: false)
-	private let chooseAdbButton: NSButton = NSButton(title: String(localized: "Choose adb…"), target: nil, action: nil)
-	private let restartButton: NSButton = NSButton(title: String(localized: "Restart adb server…"), target: nil, action: nil)
+	private let chooseAdbButton: NSButton = NSButton(title: String(localized: "Choose adb…", bundle: .localization), target: nil, action: nil)
+	private let restartButton: NSButton = NSButton(title: String(localized: "Restart adb server…", bundle: .localization), target: nil, action: nil)
 	private var serials: [String] = []
 
 	override init(frame frameRect: NSRect) {
@@ -26,7 +26,7 @@ final class DevicePanelHeaderView: NSView {
 		}
 		chooseAdbButton.action = #selector(chooseAdb(_:))
 		restartButton.action = #selector(restartServer(_:))
-		let label: NSTextField = NSTextField(labelWithString: String(localized: "Phone"))
+		let label: NSTextField = NSTextField(labelWithString: String(localized: "Phone", bundle: .localization))
 		label.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 		let stack: NSStackView = NSStackView(views: [label, popup, chooseAdbButton, restartButton])
 		stack.orientation = .horizontal
@@ -52,7 +52,7 @@ final class DevicePanelHeaderView: NSView {
 		serials = snapshot.devices.map(\.serial)
 		popup.removeAllItems()
 		if snapshot.devices.isEmpty {
-			popup.addItem(withTitle: String(localized: "No phone"))
+			popup.addItem(withTitle: String(localized: "No phone", bundle: .localization))
 			popup.isEnabled = false
 		} else {
 			for device: AdbDevice in snapshot.devices {

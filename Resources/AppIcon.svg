@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F3846"/><stop offset="1" stop-color="#151A22"/></linearGradient>
+    <filter id="iconShadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.35"/></filter>
+    <filter id="panelShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35"/></filter>
+    <filter id="badgeShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.4"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#iconShadow)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
+  
+  <g filter="url(#panelShadow)"><rect x="168" y="236" width="300" height="540" rx="34" fill="#F4F6FA"/></g>
+  <path d="M202,236 h232 a34,34 0 0 1 34,34 v52 h-300 v-52 a34,34 0 0 1 34,-34 z" fill="#3F86F4"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="294" y="254" width="48" height="34" rx="5"/><path d="M307,303 h22 M318,289 v13"/></g>
+  <path d="M198,356 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#3F86F4" opacity="0.9"/>
+  <rect x="272" y="369" width="160" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M198,448 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#3F86F4" opacity="0.9"/>
+  <rect x="272" y="461" width="120" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M198,540 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#3F86F4" opacity="0.9"/>
+  <rect x="272" y="553" width="176" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M198,632 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#3F86F4" opacity="0.9"/>
+  <rect x="272" y="645" width="104" height="20" rx="10" fill="#CDD5E0"/>
+  
+  <g filter="url(#panelShadow)"><rect x="556" y="236" width="300" height="540" rx="34" fill="#F4F6FA"/></g>
+  <path d="M590,236 h232 a34,34 0 0 1 34,34 v52 h-300 v-52 a34,34 0 0 1 34,-34 z" fill="#2FC872"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round">
+    <rect x="690" y="250" width="32" height="56" rx="8"/></g><circle cx="706" cy="295" r="4.5" fill="#FFFFFF"/>
+  <path d="M586,356 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#2FC872" opacity="0.9"/>
+  <rect x="660" y="369" width="160" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M586,448 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#2FC872" opacity="0.9"/>
+  <rect x="660" y="461" width="120" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M586,540 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#2FC872" opacity="0.9"/>
+  <rect x="660" y="553" width="176" height="20" rx="10" fill="#CDD5E0"/>
+  <path d="M586,632 h18 l8,8 h22 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" fill="#2FC872" opacity="0.9"/>
+  <rect x="660" y="645" width="104" height="20" rx="10" fill="#CDD5E0"/>
+  <g filter="url(#badgeShadow)"><circle cx="512" cy="530" r="72" fill="#FFFFFF"/></g>
+  <g fill="none" stroke="#1C2430" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M474,510 h76 M530,490 l20,20 l-20,20"/>
+    <path d="M550,550 h-76 M494,530 l-20,20 l20,20"/>
+  </g>
+</svg>

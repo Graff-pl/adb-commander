@@ -55,7 +55,7 @@ final class OperationCoordinator {
 		}
 		let targetDirectory: String = TargetResolver.targetDirectory(selected: panel.selectedItem, side: panel.side, panelRootPath: panel.panelRootPath)
 		Task { @MainActor in
-			guard let name: String = await Sheets.askName(on: window, message: String(localized: "New Folder"), defaultName: String(localized: "untitled folder"), confirmTitle: String(localized: "Create")) else {
+			guard let name: String = await Sheets.askName(on: window, message: String(localized: "New Folder", bundle: .localization), defaultName: String(localized: "untitled folder", bundle: .localization), confirmTitle: String(localized: "Create", bundle: .localization)) else {
 				return
 			}
 			let path: String = RemotePath.join(targetDirectory, name)
@@ -80,13 +80,13 @@ final class OperationCoordinator {
 		let items: [FileItem] = SelectionNormalizer.normalize(panel.selectedItems)
 		let folders: Int = items.filter(\.isDirectoryLike).count
 		let files: Int = items.count - folders
-		let detail: String = String(format: String(localized: "%1$d files and %2$d folders"), files, folders)
+		let detail: String = String(format: String(localized: "%1$d files and %2$d folders", bundle: .localization), files, folders)
 		Task { @MainActor in
 			let confirmed: Bool
 			if panel.side == .device {
-				confirmed = await Sheets.confirm(on: window, message: String(format: String(localized: "Permanently delete %d items from the phone? This cannot be undone."), items.count), detail: detail, confirmTitle: String(localized: "Delete"), style: .critical)
+				confirmed = await Sheets.confirm(on: window, message: String(format: String(localized: "Permanently delete %d items from the phone? This cannot be undone.", bundle: .localization), items.count), detail: detail, confirmTitle: String(localized: "Delete", bundle: .localization), style: .critical)
 			} else {
-				confirmed = await Sheets.confirm(on: window, message: String(format: String(localized: "Move %d items to the Trash?"), items.count), detail: detail, confirmTitle: String(localized: "Move to Trash"))
+				confirmed = await Sheets.confirm(on: window, message: String(format: String(localized: "Move %d items to the Trash?", bundle: .localization), items.count), detail: detail, confirmTitle: String(localized: "Move to Trash", bundle: .localization))
 			}
 			guard confirmed else {
 				return
@@ -135,11 +135,10 @@ final class OperationCoordinator {
 		guard !isBusy, let window: NSWindow = window, !sources.isEmpty else {
 			return
 		}
-		guard let localProvider: any FileSystemProvider = windowController.localPanel.provider, let deviceProvider: any FileSystemProvider = windowController.devicePanel.provider, let client: AdbClient = windowController.session.client, let serial: String = windowController.devicePanel.deviceSerial else {
+		guard let localProvider: any FileSystemProvider = windowController.localPanel.provider, let deviceProvider: any FileSystemProvider = windowController.devicePanel.provider, let transferrer: AdbFileTransferrer = makeDeviceTransferrer() else {
 			return
 		}
-		let serverGuard: AdbServerGuard? = windowController.session.activeVersion.map { (version: AdbVersion) -> AdbServerGuard in AdbServerGuard(probe: AdbServerProbe(), expectedProtocolVersion: version.protocolVersion) }
-		let service: TransferService = TransferService(localProvider: localProvider, deviceProvider: deviceProvider, transferrer: AdbFileTransferrer(client: client, serial: serial, serverGuard: serverGuard))
+		let service: TransferService = TransferService(localProvider: localProvider, deviceProvider: deviceProvider, transferrer: transferrer)
 		let request: TransferRequest = TransferRequest(kind: kind, from: side, sources: SelectionNormalizer.normalize(sources), targetDirectory: targetDirectory)
 		let sourcePanel: PanelViewController = side == .local ? windowController.localPanel : windowController.devicePanel
 		let targetPanel: PanelViewController = side == .local ? windowController.devicePanel : windowController.localPanel
@@ -149,18 +148,18 @@ final class OperationCoordinator {
 			let confirmTitle: String
 			switch kind {
 			case .copy:
-				message = String(format: String(localized: "Copy %d items to:"), count)
-				confirmTitle = String(localized: "Copy")
+				message = String(format: String(localized: "Copy %d items to:", bundle: .localization), count)
+				confirmTitle = String(localized: "Copy", bundle: .localization)
 			case .move:
-				message = String(format: String(localized: "Move %d items to:"), count)
-				confirmTitle = String(localized: "Move")
+				message = String(format: String(localized: "Move %d items to:", bundle: .localization), count)
+				confirmTitle = String(localized: "Move", bundle: .localization)
 			}
 			guard await Sheets.confirm(on: window, message: message, detail: targetDirectory, confirmTitle: confirmTitle) else {
 				return
 			}
 			isBusy = true
 			windowController.operationStateDidChange()
-			let progressSheet: ProgressSheet = ProgressSheet(title: kind == .copy ? String(localized: "Copying…") : String(localized: "Moving…"))
+			let progressSheet: ProgressSheet = ProgressSheet(title: kind == .copy ? String(localized: "Copying…", bundle: .localization) : String(localized: "Moving…", bundle: .localization))
 			window.beginSheet(progressSheet.window, completionHandler: nil)
 			let sheetWindow: NSWindow = progressSheet.window
 			let runTask: Task<TransferReport, Never> = Task { @MainActor in
@@ -206,6 +205,14 @@ final class OperationCoordinator {
 			}
 			transfer(kind: kind, from: side, sources: items, targetDirectory: targetDirectory)
 		}
+	}
+
+	func makeDeviceTransferrer() -> AdbFileTransferrer? {
+		guard let client: AdbClient = windowController.session.client, let serial: String = windowController.devicePanel.deviceSerial else {
+			return nil
+		}
+		let serverGuard: AdbServerGuard? = windowController.session.activeVersion.map { (version: AdbVersion) -> AdbServerGuard in AdbServerGuard(probe: AdbServerProbe(), expectedProtocolVersion: version.protocolVersion) }
+		return AdbFileTransferrer(client: client, serial: serial, serverGuard: serverGuard)
 	}
 
 	private func startTransferFromSelection(kind: TransferKind) {

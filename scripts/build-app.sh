@@ -14,14 +14,15 @@ mkdir -p "${CONTENTS_DIR}/MacOS" "${CONTENTS_DIR}/Resources" "${CONTENTS_DIR}/He
 BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
 cp "${BIN_DIR}/ADBCommander" "${CONTENTS_DIR}/MacOS/ADBCommander"
 cp "Resources/Info.plist" "${CONTENTS_DIR}/Info.plist"
+cp "Resources/AppIcon.icns" "${CONTENTS_DIR}/Resources/AppIcon.icns"
 
 if [[ -f "vendor/adb/adb" ]]; then
 	cp "vendor/adb/adb" "${CONTENTS_DIR}/Helpers/adb"
 	cp "vendor/adb/NOTICE.txt" "${CONTENTS_DIR}/Resources/NOTICE-adb.txt"
 fi
 
-if [[ -f "Resources/Localizable.xcstrings" ]]; then
-	xcrun xcstringstool compile "Resources/Localizable.xcstrings" --output-directory "${CONTENTS_DIR}/Resources"
+if [[ -f "Sources/AdbCommanderApp/Resources/Localizable.xcstrings" ]]; then
+	xcrun xcstringstool compile "Sources/AdbCommanderApp/Resources/Localizable.xcstrings" --output-directory "${CONTENTS_DIR}/Resources"
 fi
 
 if [[ -f "${CONTENTS_DIR}/Helpers/adb" ]]; then

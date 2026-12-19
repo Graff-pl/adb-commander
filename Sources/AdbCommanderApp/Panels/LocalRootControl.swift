@@ -5,7 +5,7 @@ import AppKit
 final class LocalRootControl: NSView {
 	var onChooseRoot: ((String) -> Void)?
 	private let popup: NSPopUpButton = NSPopUpButton(frame: .zero, pullsDown: false)
-	private let chooseButton: NSButton = NSButton(title: String(localized: "Choose Root Folder…"), target: nil, action: nil)
+	private let chooseButton: NSButton = NSButton(title: String(localized: "Choose Root Folder…", bundle: .localization), target: nil, action: nil)
 	private var chain: [String] = []
 
 	override init(frame frameRect: NSRect) {
@@ -19,7 +19,7 @@ final class LocalRootControl: NSView {
 		chooseButton.controlSize = .small
 		chooseButton.bezelStyle = .rounded
 		chooseButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		let label: NSTextField = NSTextField(labelWithString: String(localized: "Mac"))
+		let label: NSTextField = NSTextField(labelWithString: String(localized: "Mac", bundle: .localization))
 		label.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 		let stack: NSStackView = NSStackView(views: [label, popup, chooseButton])
 		stack.orientation = .horizontal

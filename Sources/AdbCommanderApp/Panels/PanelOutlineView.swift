@@ -24,6 +24,10 @@ final class PanelOutlineView: NSOutlineView {
 			onReturn?()
 			return
 		}
+		if event.keyCode == 125 && modifiers.subtracting([.function, .numericPad]) == .command {
+			onReturn?()
+			return
+		}
 		super.keyDown(with: event)
 	}
 }

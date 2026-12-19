@@ -13,6 +13,7 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 	var onTab: (() -> Void)?
 	var onSelectionChange: (() -> Void)?
 	var onRenameRequest: ((FileItem, String) -> Void)?
+	var onOpenRequest: (([FileItem]) -> Void)?
 	var onDrop: ((PanelSide, [String], String, TransferKind) -> Void)?
 	private let headerContainer: NSView = NSView()
 	private let pathLabel: NSTextField = NSTextField(labelWithString: "")
@@ -265,8 +266,8 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 
 	private func configureOutline() {
 		let columns: [(NSUserInterfaceItemIdentifier, String, CGFloat)] = side == .device
-			? [(.nameColumn, String(localized: "Name"), 260), (.sizeColumn, String(localized: "Size"), 80), (.dateColumn, String(localized: "Date Modified"), 130), (.permissionsColumn, String(localized: "Permissions"), 90)]
-			: [(.nameColumn, String(localized: "Name"), 300), (.sizeColumn, String(localized: "Size"), 80), (.dateColumn, String(localized: "Date Modified"), 130)]
+			? [(.nameColumn, String(localized: "Name", bundle: .localization), 260), (.sizeColumn, String(localized: "Size", bundle: .localization), 80), (.dateColumn, String(localized: "Date Modified", bundle: .localization), 130), (.permissionsColumn, String(localized: "Permissions", bundle: .localization), 90)]
+			: [(.nameColumn, String(localized: "Name", bundle: .localization), 300), (.sizeColumn, String(localized: "Size", bundle: .localization), 80), (.dateColumn, String(localized: "Date Modified", bundle: .localization), 130)]
 		for (identifier, title, width): (NSUserInterfaceItemIdentifier, String, CGFloat) in columns {
 			let column: NSTableColumn = NSTableColumn(identifier: identifier)
 			column.title = title
@@ -300,15 +301,33 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 			self?.onTab?()
 		}
 		outlineView.onReturn = { [weak self] () -> Void in
-			self?.beginRename()
+			guard let self: PanelViewController = self else {
+				return
+			}
+			self.onOpenRequest?(self.selectedItems)
 		}
 	}
 
 	@objc private func handleDoubleClick(_ sender: Any?) {
 		let row: Int = outlineView.clickedRow
-		guard row >= 0, let node: FileTreeNode = outlineView.item(atRow: row) as? FileTreeNode, node.isExpandable else {
+		guard row >= 0, let node: FileTreeNode = outlineView.item(atRow: row) as? FileTreeNode else {
 			return
 		}
+		if node.isExpandable {
+			toggleExpansion(of: node)
+		} else {
+			onOpenRequest?([node.item])
+		}
+	}
+
+	func toggleSelectedDirectory() {
+		guard outlineView.selectedRowIndexes.count == 1, let node: FileTreeNode = outlineView.item(atRow: outlineView.selectedRow) as? FileTreeNode, node.isExpandable else {
+			return
+		}
+		toggleExpansion(of: node)
+	}
+
+	private func toggleExpansion(of node: FileTreeNode) {
 		if outlineView.isItemExpanded(node) {
 			outlineView.collapseItem(node)
 		} else {

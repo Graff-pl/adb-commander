@@ -91,12 +91,32 @@
         }
       }
     },
+    "An operation is in progress.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trwa operacja."
+          }
+        }
+      }
+    },
     "Another tool replaced the adb server (server protocol %d). The operation was stopped.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Inne narzędzie zastąpiło serwer adb (protokół serwera %d). Operacja została zatrzymana."
+          }
+        }
+      }
+    },
+    "Author: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor: %@"
           }
         }
       }
@@ -231,6 +251,26 @@
         }
       }
     },
+    "Could not send to the phone: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysłano na telefon: %@"
+          }
+        }
+      }
+    },
+    "Could not send “%@” to the phone.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się wysłać pliku „%@” na telefon."
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "pl": {
@@ -281,12 +321,42 @@
         }
       }
     },
+    "Don’t Send": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysyłaj"
+          }
+        }
+      }
+    },
+    "Downloading from the phone…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieranie z telefonu…"
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Edycja"
+          }
+        }
+      }
+    },
+    "Edit (F4)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytuj (F4)"
           }
         }
       }
@@ -307,6 +377,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podaj ścieżkę w telefonie, np. /sdcard/DCIM"
+          }
+        }
+      }
+    },
+    "F3 View": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F3 Podgląd"
+          }
+        }
+      }
+    },
+    "F4 Edit": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F4 Edytuj"
           }
         }
       }
@@ -427,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niepoprawna nazwa: „%@”"
+          }
+        }
+      }
+    },
+    "Language:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Język:"
           }
         }
       }
@@ -581,6 +681,46 @@
         }
       }
     },
+    "Not sent to the phone: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pominięto wysyłanie na telefon: %@"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz"
+          }
+        }
+      }
+    },
+    "Open %d files?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otworzyć pliki (%d)?"
+          }
+        }
+      }
+    },
+    "Opened from the phone: %@. Saved changes are sent back to the phone.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwarto z telefonu: %@. Zapisane zmiany zostaną wysłane na telefon."
+          }
+        }
+      }
+    },
     "Operation outside the allowed folder: %@": {
       "localizations": {
         "pl": {
@@ -711,6 +851,16 @@
         }
       }
     },
+    "Restart Now": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom ponownie"
+          }
+        }
+      }
+    },
     "Restart adb server…": {
       "localizations": {
         "pl": {
@@ -741,12 +891,72 @@
         }
       }
     },
+    "Restarting now stops it. Choose Cancel to apply the new language the next time the app starts.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponowne uruchomienie teraz ją przerwie. Wybierz Anuluj, aby nowy język został zastosowany przy następnym uruchomieniu aplikacji."
+          }
+        }
+      }
+    },
+    "Save the file again to retry.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz plik ponownie, aby ponowić wysyłanie."
+          }
+        }
+      }
+    },
     "Select All": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Zaznacz wszystko"
+          }
+        }
+      }
+    },
+    "Send to Phone": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyślij na telefon"
+          }
+        }
+      }
+    },
+    "Sending your version creates the file on the phone again.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłanie Twojej wersji ponownie utworzy plik na telefonie."
+          }
+        }
+      }
+    },
+    "Sending your version replaces the file on the phone.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłanie Twojej wersji zastąpi plik na telefonie."
+          }
+        }
+      }
+    },
+    "Sent to the phone: %@": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano na telefon: %@"
           }
         }
       }
@@ -807,6 +1017,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pomiń wszystkie"
+          }
+        }
+      }
+    },
+    "System default": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domyślny systemu"
+          }
+        }
+      }
+    },
+    "The app restarts to apply the new language.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po zmianie języka aplikacja uruchomi się ponownie."
           }
         }
       }
@@ -881,6 +1111,16 @@
         }
       }
     },
+    "View (F3)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podgląd (F3)"
+          }
+        }
+      }
+    },
     "Window": {
       "localizations": {
         "pl": {
@@ -937,6 +1177,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "„%@” już istnieje w katalogu docelowym."
+          }
+        }
+      }
+    },
+    "“%@” was changed on the phone after it was opened.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik „%@” zmienił się na telefonie po otwarciu."
+          }
+        }
+      }
+    },
+    "“%@” was deleted from the phone after it was opened.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik „%@” został usunięty z telefonu po otwarciu."
           }
         }
       }

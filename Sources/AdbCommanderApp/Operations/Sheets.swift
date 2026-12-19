@@ -9,7 +9,7 @@ enum Sheets {
 		alert.messageText = message
 		alert.informativeText = detail
 		alert.addButton(withTitle: confirmTitle)
-		alert.addButton(withTitle: String(localized: "Cancel"))
+		alert.addButton(withTitle: String(localized: "Cancel", bundle: .localization))
 		return await present(alert, on: window) == .alertFirstButtonReturn
 	}
 
@@ -17,7 +17,7 @@ enum Sheets {
 		let alert: NSAlert = NSAlert()
 		alert.messageText = message
 		alert.addButton(withTitle: confirmTitle)
-		alert.addButton(withTitle: String(localized: "Cancel"))
+		alert.addButton(withTitle: String(localized: "Cancel", bundle: .localization))
 		let field: NSTextField = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
 		field.stringValue = defaultName
 		alert.accessoryView = field
@@ -32,9 +32,9 @@ enum Sheets {
 	static func askConflict(on window: NSWindow, conflict: Conflict) async -> ConflictChoice {
 		let alert: NSAlert = NSAlert()
 		alert.alertStyle = .warning
-		alert.messageText = String(format: String(localized: "“%@” already exists in the target folder."), conflict.existing.name)
+		alert.messageText = String(format: String(localized: "“%@” already exists in the target folder.", bundle: .localization), conflict.existing.name)
 		alert.informativeText = conflict.existing.path
-		for title: String in [String(localized: "Replace"), String(localized: "Skip"), String(localized: "Replace All"), String(localized: "Skip All"), String(localized: "Cancel")] {
+		for title: String in [String(localized: "Replace", bundle: .localization), String(localized: "Skip", bundle: .localization), String(localized: "Replace All", bundle: .localization), String(localized: "Skip All", bundle: .localization), String(localized: "Cancel", bundle: .localization)] {
 			alert.addButton(withTitle: title)
 		}
 		switch await present(alert, on: window).rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue {
@@ -58,9 +58,9 @@ enum Sheets {
 		let alert: NSAlert = NSAlert()
 		alert.alertStyle = report.failures.isEmpty ? .informational : .warning
 		if report.wasCancelled {
-			alert.messageText = String(format: String(localized: "Cancelled after %d files."), report.completedFiles)
+			alert.messageText = String(format: String(localized: "Cancelled after %d files.", bundle: .localization), report.completedFiles)
 		} else {
-			alert.messageText = String(format: String(localized: "Finished: %1$d files copied, %2$d failed, %3$d skipped."), report.completedFiles, report.failures.count, report.skippedPaths.count)
+			alert.messageText = String(format: String(localized: "Finished: %1$d files copied, %2$d failed, %3$d skipped.", bundle: .localization), report.completedFiles, report.failures.count, report.skippedPaths.count)
 		}
 		var lines: [String] = report.failures.map { (failure: TransferFailure) -> String in "✗ \(failure.path)\n   \(Messages.text(for: failure.error))" }
 		lines += report.skippedPaths.map { (path: String) -> String in "– \(path)" }
@@ -119,7 +119,7 @@ final class ProgressSheet {
 		indicator.isIndeterminate = true
 		indicator.style = .bar
 		indicator.startAnimation(nil)
-		let cancelButton: NSButton = NSButton(title: String(localized: "Cancel"), target: nil, action: nil)
+		let cancelButton: NSButton = NSButton(title: String(localized: "Cancel", bundle: .localization), target: nil, action: nil)
 		cancelButton.keyEquivalent = "\u{1b}"
 		cancelButton.target = self
 		cancelButton.action = #selector(cancel(_:))
@@ -148,11 +148,11 @@ final class ProgressSheet {
 		indicator.minValue = 0
 		indicator.maxValue = Double(max(progress.totalBytes, 1))
 		indicator.doubleValue = Double(progress.bytesDone)
-		countLabel.stringValue = String(format: String(localized: "%1$d of %2$d files, %3$@ of %4$@"), progress.filesDone, progress.totalFiles, byteFormatter.string(fromByteCount: progress.bytesDone), byteFormatter.string(fromByteCount: progress.totalBytes))
+		countLabel.stringValue = String(format: String(localized: "%1$d of %2$d files, %3$@ of %4$@", bundle: .localization), progress.filesDone, progress.totalFiles, byteFormatter.string(fromByteCount: progress.bytesDone), byteFormatter.string(fromByteCount: progress.totalBytes))
 	}
 
 	@objc private func cancel(_ sender: Any?) {
-		countLabel.stringValue = String(localized: "Cancelling…")
+		countLabel.stringValue = String(localized: "Cancelling…", bundle: .localization)
 		onCancel?()
 	}
 }

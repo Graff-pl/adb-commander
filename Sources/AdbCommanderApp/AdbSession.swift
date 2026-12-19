@@ -59,7 +59,7 @@ final class AdbSession {
 			snapshot = DeviceSnapshot(devices: [], state: .adbConflict(serverProtocolVersion: serverProtocolVersion, clientVersion: conflicting[0].version))
 		case .noneFound:
 			resolution = .noneFound
-			snapshot = DeviceSnapshot(devices: [], state: .error(String(localized: "adb not found. Set its path in Settings.")))
+			snapshot = DeviceSnapshot(devices: [], state: .error(String(localized: "adb not found. Set its path in Settings.", bundle: .localization)))
 		}
 		notify()
 	}

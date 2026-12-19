@@ -4,7 +4,9 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let session: AdbSession = AdbSession()
 	private var mainWindowController: MainWindowController?
-	private lazy var settingsWindowController: SettingsWindowController = SettingsWindowController(session: session)
+	private lazy var settingsWindowController: SettingsWindowController = SettingsWindowController(session: session, isOperationRunning: { [weak self] () -> Bool in
+		return self?.mainWindowController?.operations.isBusy ?? false
+	})
 	private lazy var acknowledgementsWindowController: AcknowledgementsWindowController = AcknowledgementsWindowController()
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
@@ -20,12 +22,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		NSApplication.shared.activate()
 	}
 
+	@objc func showAbout(_ sender: Any?) {
+		NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: AboutCredits.make()])
+		NSApplication.shared.activate()
+	}
+
 	@objc func showSettings(_ sender: Any?) {
 		settingsWindowController.present()
 	}
 
 	@objc func showAcknowledgements(_ sender: Any?) {
 		acknowledgementsWindowController.present()
+	}
+
+	func applicationWillTerminate(_ notification: Notification) {
+		mainWindowController?.opener.removeCache()
 	}
 
 	func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

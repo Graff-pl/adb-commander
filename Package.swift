@@ -3,6 +3,7 @@ import PackageDescription
 
 let package: Package = Package(
 	name: "ADBCommander",
+	defaultLocalization: "en",
 	platforms: [
 		.macOS(.v14),
 	],
@@ -13,7 +14,8 @@ let package: Package = Package(
 		.target(name: "AdbCommanderCore"),
 		.executableTarget(
 			name: "AdbCommanderApp",
-			dependencies: ["AdbCommanderCore"]
+			dependencies: ["AdbCommanderCore"],
+			resources: [.process("Resources/Localizable.xcstrings")]
 		),
 		.testTarget(
 			name: "AdbCommanderCoreTests",

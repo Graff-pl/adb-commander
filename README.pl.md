@@ -4,7 +4,8 @@ ADB Commander to dwupanelowy menedżer plików dla macOS. Kopiuje pliki między 
 
 - **Lewy panel:** pliki na Macu.
 - **Prawy panel:** całe drzewo plików telefonu od `/`, tak jak w Device Explorer w Android Studio.
-- **Operacje:** kopiowanie, przenoszenie, usuwanie, nowy katalog i zmiana nazwy. Uruchamia się je przeciąganiem, przyciskami na dolnym pasku, klawiszami F5-F8 albo skrótami z menu.
+- **Operacje:** podgląd, edycja, kopiowanie, przenoszenie, usuwanie, nowy katalog i zmiana nazwy. Uruchamia się je przeciąganiem, przyciskami na dolnym pasku, klawiszami F3-F8 albo skrótami z menu.
+- **Pliki z telefonu otwiera się bezpośrednio.** Aplikacja pobiera kopię, otwiera ją w programie na Macu i każdą zapisaną zmianę wysyła z powrotem na telefon.
 - **adb jest wbudowane.** Nie trzeba instalować Android Studio ani Android SDK.
 
 English version: [README.md](README.md).
@@ -58,11 +59,14 @@ Aktywny panel ma niebieską ramkę. **Tab** przełącza panele. Kliknięcie w pa
 
 | Operacja | Klawisz funkcyjny | Skrót z menu |
 |---|---|---|
+| Otwórz w domyślnej aplikacji (katalog: rozwiń lub zwiń) | Return | ⌘O, ⌘↓ |
+| Podgląd w Quick Look | F3 | ⌘Y |
+| Edytuj w domyślnym edytorze tekstu | F4 | |
 | Kopiuj do drugiego panelu | F5 | ⇧⌘C |
 | Przenieś do drugiego panelu | F6 | ⇧⌘M |
 | Nowy katalog | F7 | ⇧⌘N |
 | Usuń | F8 | ⌘⌫ |
-| Zmień nazwę | ⇧F6 lub Return | |
+| Zmień nazwę | ⇧F6 | |
 | Przełącz panel | Tab | |
 | Odśwież | | ⌘R |
 | Pokaż ukryte pliki | | ⇧⌘. |
@@ -70,6 +74,20 @@ Aktywny panel ma niebieską ramkę. **Tab** przełącza panele. Kliknięcie w pa
 | Ustawienia | | ⌘, |
 
 Na klawiaturze MacBooka klawisze F mogą domyślnie sterować jasnością i głośnością. Przytrzymaj wtedy **fn** albo włącz **Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Klawisze funkcyjne → Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych**.
+
+### Otwieranie i edycja plików
+
+**Return** albo podwójne kliknięcie otwiera zaznaczony plik w domyślnej aplikacji, tak jak `open` w Terminalu. **F4** otwiera go w domyślnym edytorze tekstu. **F3** pokazuje go w Quick Look. Na katalogu Return rozwija go albo zwija.
+
+Pliku z telefonu nie da się otworzyć bezpośrednio, więc aplikacja najpierw pobiera kopię do `~/Library/Caches/pl.graff.ADBCommander/RemoteFiles/`. Pobieranie dużego pliku trwa tyle, co kopiowanie, a w oknie postępu jest przycisk Anuluj. Dopóki aplikacja działa, sprawdza kopię co sekundę. Około dwóch sekund po zapisaniu wysyła ją z powrotem na telefon i pokazuje na dolnym pasku "Wysłano na telefon".
+
+- Jeśli plik na telefonie zmienił się albo został usunięty po otwarciu, aplikacja pyta przed nadpisaniem: **Wyślij na telefon** albo **Nie wysyłaj**.
+- Jeśli wysłanie się nie powiedzie, np. po odłączeniu kabla, aplikacja pokaże błąd. Zapisz plik ponownie, aby ponowić wysyłanie.
+- Zmiany zapisane po zamknięciu ADB Commander nie zostaną wysłane. Przy zamykaniu aplikacja usuwa kopie.
+
+### Język
+
+Aplikacja jest dostępna po angielsku i po polsku. Domyślnie używa języka systemu macOS. Aby wybrać język, otwórz **Ustawienia** (⌘,) i wybierz go w polu **Język**. Aplikacja uruchomi się ponownie w nowym języku. Jeśli trwa operacja, aplikacja najpierw zapyta, bo ponowne uruchomienie ją przerywa.
 
 ### Przeciąganie
 
@@ -131,7 +149,9 @@ git clone <adres-repozytorium> adb-commander
 cd adb-commander
 scripts/fetch-adb.sh      # pobiera Platform-Tools 37.0.0, sprawdza SHA-256, wypakowuje adb do vendor/adb/
 scripts/build-app.sh      # uniwersalny build release -> build/ADB Commander.app
-scripts/make-dmg.sh       # obraz dysku -> dist/ADB-Commander-<wersja>.dmg
+scripts/make-dmg.sh       # obraz dysku -> dist/ADB-Commander-<wersja>.dmg (układ okna ustawia przez Findera; macOS raz zapyta o zgodę na sterowanie Finderem)
+scripts/make-icon.sh      # odtwarza Resources/AppIcon.svg i AppIcon.icns (wymaga rsvg-convert)
+scripts/make-dmg-background.sh  # odtwarza Resources/dmg-background.svg i .tiff (wymaga rsvg-convert)
 ```
 
 Żeby otworzyć projekt w Xcode, wykonaj `xed .` w katalogu projektu i wybierz schemat **ADBCommander**. Wersja uruchomiona z Xcode nie ma wbudowanego adb, więc używa adb z Android SDK.

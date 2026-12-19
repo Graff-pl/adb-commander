@@ -4,7 +4,8 @@ A two-panel file manager for macOS that copies files between your Mac and an And
 
 - **Left panel:** files on your Mac.
 - **Right panel:** the whole file tree of the phone, from `/` down. This is the same view as Device Explorer in Android Studio.
-- **Operations:** copy, move, delete, new folder and rename. You can run them with drag and drop, the button bar, the function keys F5-F8 or the menu shortcuts.
+- **Operations:** view, edit, copy, move, delete, new folder and rename. You can run them with drag and drop, the button bar, the function keys F3-F8 or the menu shortcuts.
+- **Files on the phone open directly.** The app downloads a copy, opens it in a Mac app and sends every saved change back to the phone.
 - **adb is included.** You do not need to install Android Studio or the Android SDK.
 
 Polish version: [README.pl.md](README.pl.md).
@@ -58,11 +59,14 @@ The active panel has a blue frame. **Tab** switches between panels. Clicking a p
 
 | Action | Function key | Menu shortcut |
 |---|---|---|
+| Open in the default app (folder: expand or collapse) | Return | ⌘O, ⌘↓ |
+| View with Quick Look | F3 | ⌘Y |
+| Edit in the default text editor | F4 | |
 | Copy to the other panel | F5 | ⇧⌘C |
 | Move to the other panel | F6 | ⇧⌘M |
 | New folder | F7 | ⇧⌘N |
 | Delete | F8 | ⌘⌫ |
-| Rename | ⇧F6 or Return | |
+| Rename | ⇧F6 | |
 | Switch panel | Tab | |
 | Refresh | | ⌘R |
 | Show hidden files | | ⇧⌘. |
@@ -70,6 +74,20 @@ The active panel has a blue frame. **Tab** switches between panels. Clicking a p
 | Settings | | ⌘, |
 
 On a MacBook keyboard the F-keys may control brightness and volume instead. Hold **fn**, or turn on **System Settings → Keyboard → Keyboard Shortcuts → Function Keys → Use F1, F2, etc. keys as standard function keys**.
+
+### Opening and editing files
+
+**Return** or a double-click opens the selected file in its default app, the same as `open` in Terminal. **F4** opens it in the default text editor. **F3** shows it in Quick Look. On a folder, Return expands or collapses it.
+
+A file on the phone cannot be opened in place, so the app first downloads a copy to `~/Library/Caches/pl.graff.ADBCommander/RemoteFiles/`. Large files take as long as a copy, and the progress window has a Cancel button. While the app is running it checks the copy every second. About two seconds after you save it, the app sends it back to the phone and shows "Sent to the phone" in the button bar.
+
+- If the file on the phone changed or was deleted after you opened it, the app asks before replacing it: **Send to Phone** or **Don’t Send**.
+- If sending fails, for example because the cable was disconnected, the app shows an error. Save the file again to retry.
+- Changes saved after you quit ADB Commander are not sent. The app deletes the copies when it quits.
+
+### Language
+
+The app is available in English and Polish. By default it follows the macOS language. To choose a language, open **Settings** (⌘,) and pick it in **Language**. The app restarts with the new language. If an operation is running, the app asks first, because restarting stops it.
 
 ### Drag and drop
 
@@ -131,7 +149,9 @@ git clone <repository-url> adb-commander
 cd adb-commander
 scripts/fetch-adb.sh      # downloads Platform-Tools 37.0.0, verifies SHA-256, extracts adb into vendor/adb/
 scripts/build-app.sh      # universal release build -> build/ADB Commander.app
-scripts/make-dmg.sh       # disk image -> dist/ADB-Commander-<version>.dmg
+scripts/make-dmg.sh       # disk image -> dist/ADB-Commander-<version>.dmg (sets the window layout through Finder; macOS asks once for permission to control Finder)
+scripts/make-icon.sh      # regenerates Resources/AppIcon.svg and AppIcon.icns (needs rsvg-convert)
+scripts/make-dmg-background.sh  # regenerates Resources/dmg-background.svg and .tiff (needs rsvg-convert)
 ```
 
 To open the project in Xcode, run `xed .` in the project folder and pick the **ADBCommander** scheme. A build run from Xcode has no bundled adb, so it uses the adb from the Android SDK.
