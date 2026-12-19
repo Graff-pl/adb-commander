@@ -1,0 +1,85 @@
+import Testing
+@testable import AdbCommanderCore
+
+@Test func copiesFolderAndReportsProgress() async throws {
+	let env: TransferTestEnvironment = .make(deviceFiles: ["/sdcard/DCIM/a.jpg": 10, "/sdcard/DCIM/b.jpg": 5], localDirectories: ["/Users/k/Desktop"])
+	let progress: ProgressRecorder = ProgressRecorder()
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .device, sources: [.directory("/sdcard/DCIM")], targetDirectory: "/Users/k/Desktop"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: progress.record)
+	#expect(report == TransferReport(completedFiles: 2, skippedPaths: [], failures: [], deletedSources: [], wasCancelled: false))
+	#expect(try await env.local.itemInfo("/Users/k/Desktop/DCIM/a.jpg")?.size == 10)
+	#expect(progress.last == TransferProgress(currentPath: "/sdcard/DCIM/b.jpg", filesDone: 2, totalFiles: 2, bytesDone: 15, totalBytes: 15))
+}
+
+@Test func moveDeletesSourceOnlyAfterVerifiedCopy() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/a.txt": 3], deviceDirectories: ["/sdcard/Download"])
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.file("/Users/k/a.txt", size: 3)], targetDirectory: "/sdcard/Download"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.deletedSources == ["/Users/k/a.txt"])
+	#expect(try await env.local.itemInfo("/Users/k/a.txt") == nil)
+	#expect(try await env.device.itemInfo("/sdcard/Download/a.txt")?.size == 3)
+}
+
+@Test func verificationMismatchKeepsSourceAndRemovesTarget() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/a.txt": 3], deviceDirectories: ["/sdcard/Download"], transferrerTruncatesTo: 1)
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.file("/Users/k/a.txt", size: 3)], targetDirectory: "/sdcard/Download"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.failures == [TransferFailure(path: "/Users/k/a.txt", error: .verificationFailed(path: "/sdcard/Download/a.txt"))])
+	#expect(report.deletedSources.isEmpty)
+	#expect(try await env.device.itemInfo("/sdcard/Download/a.txt") == nil)
+	#expect(try await env.local.itemInfo("/Users/k/a.txt") != nil)
+}
+
+@Test func disconnectMidTransferStopsAndKeepsSource() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/d/1.bin": 4, "/Users/k/d/2.bin": 4, "/Users/k/d/3.bin": 4], deviceDirectories: ["/sdcard"], transferrerFailsAt: "/Users/k/d/2.bin", failure: .deviceDisconnected, writesPartialBeforeFailing: true)
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.completedFiles == 1)
+	#expect(report.failures == [TransferFailure(path: "/Users/k/d/2.bin", error: .deviceDisconnected)])
+	#expect(report.deletedSources.isEmpty)
+	#expect(try await env.device.itemInfo("/sdcard/d/2.bin") == nil)
+	#expect(try await env.device.itemInfo("/sdcard/d/3.bin") == nil)
+	#expect(try await env.local.itemInfo("/Users/k/d/1.bin") != nil)
+}
+
+@Test func noSpaceFailureRemovesPartialFile() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/big.iso": 100], deviceDirectories: ["/sdcard"], transferrerFailsAt: "/Users/k/big.iso", failure: .noSpace(path: "/sdcard/big.iso"), writesPartialBeforeFailing: true)
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .local, sources: [.file("/Users/k/big.iso", size: 100)], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.failures == [TransferFailure(path: "/Users/k/big.iso", error: .noSpace(path: "/sdcard/big.iso"))])
+	#expect(try await env.device.itemInfo("/sdcard/big.iso") == nil)
+}
+
+@Test func conflictSkipAllAndMergeIntoExistingFolder() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/d/a": 1, "/Users/k/d/b": 1, "/Users/k/d/c": 1], deviceFiles: ["/sdcard/d/a": 9, "/sdcard/d/b": 9])
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .skipAll }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.skippedPaths == ["/Users/k/d/a", "/Users/k/d/b"])
+	#expect(report.completedFiles == 1)
+	#expect(try await env.device.itemInfo("/sdcard/d/a")?.size == 9)
+	#expect(try await env.device.itemInfo("/sdcard/d/c")?.size == 1)
+}
+
+@Test func conflictReplaceOverwritesAndMoveDeletesSource() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/a": 2], deviceFiles: ["/sdcard/a": 9])
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.file("/Users/k/a", size: 2)], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .replace }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.completedFiles == 1)
+	#expect(try await env.device.itemInfo("/sdcard/a")?.size == 2)
+	#expect(report.deletedSources == ["/Users/k/a"])
+}
+
+@Test func moveWithSkippedFileKeepsSourceFolder() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/d/a": 1, "/Users/k/d/b": 1], deviceFiles: ["/sdcard/d/a": 9])
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .move, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .skip }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.deletedSources.isEmpty)
+	#expect(try await env.local.itemInfo("/Users/k/d/b") != nil)
+}
+
+@Test func cancelStopsAndReportsCancelled() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/d/1": 1, "/Users/k/d/2": 1], deviceDirectories: ["/sdcard"], transferrerFailsAt: "/Users/k/d/1", thrownError: CancellationError())
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .local, sources: [.directory("/Users/k/d")], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.wasCancelled)
+	#expect(report.completedFiles == 0)
+	#expect(try await env.device.itemInfo("/sdcard/d/2") == nil)
+}
+
+@Test func conflictCancelStopsRun() async throws {
+	let env: TransferTestEnvironment = .make(localFiles: ["/Users/k/a": 1, "/Users/k/b": 1], deviceFiles: ["/sdcard/a": 9])
+	let report: TransferReport = await env.service.run(TransferRequest(kind: .copy, from: .local, sources: [.file("/Users/k/a", size: 1), .file("/Users/k/b", size: 1)], targetDirectory: "/sdcard"), askConflict: { (_: Conflict) -> ConflictChoice in .cancel }, onProgress: { (_: TransferProgress) -> Void in })
+	#expect(report.wasCancelled)
+	#expect(try await env.device.itemInfo("/sdcard/b") == nil)
+}

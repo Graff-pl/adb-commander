@@ -361,3 +361,34 @@ actor AskCounter {
 		return answer
 	}
 }
+
+struct TransferTestEnvironment {
+	let service: TransferService
+	let local: InMemoryFileSystemProvider
+	let device: InMemoryFileSystemProvider
+
+	static func make(localFiles: [String: Int64] = [:], deviceFiles: [String: Int64] = [:], localDirectories: Set<String> = [], deviceDirectories: Set<String> = [], transferrerTruncatesTo: Int64? = nil, transferrerFailsAt: String? = nil, failure: FileSystemError? = nil, thrownError: (any Error & Sendable)? = nil, writesPartialBeforeFailing: Bool = false) -> TransferTestEnvironment {
+		let local: InMemoryFileSystemProvider = InMemoryFileSystemProvider(directories: localDirectories, files: localFiles)
+		let device: InMemoryFileSystemProvider = InMemoryFileSystemProvider(directories: deviceDirectories, files: deviceFiles)
+		let injected: (any Error & Sendable)? = failure ?? thrownError
+		let transferrer: FakeFileTransferrer = FakeFileTransferrer(local: local, device: device, truncatesTo: transferrerTruncatesTo, failsAt: transferrerFailsAt, failure: injected, writesPartialBeforeFailing: writesPartialBeforeFailing)
+		return TransferTestEnvironment(service: TransferService(localProvider: local, deviceProvider: device, transferrer: transferrer), local: local, device: device)
+	}
+}
+
+final class ProgressRecorder: @unchecked Sendable {
+	private let lock: NSLock = NSLock()
+	private var values: [TransferProgress] = []
+
+	var record: @Sendable (TransferProgress) -> Void {
+		return { (progress: TransferProgress) -> Void in
+			self.lock.withLock {
+				self.values.append(progress)
+			}
+		}
+	}
+
+	var last: TransferProgress? {
+		return lock.withLock { () -> TransferProgress? in values.last }
+	}
+}

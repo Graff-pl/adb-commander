@@ -62,3 +62,45 @@ public struct TransferPlan: Sendable, Equatable {
 		self.totalBytes = totalBytes
 	}
 }
+
+public struct TransferProgress: Sendable, Equatable {
+	public let currentPath: String
+	public let filesDone: Int
+	public let totalFiles: Int
+	public let bytesDone: Int64
+	public let totalBytes: Int64
+
+	public init(currentPath: String, filesDone: Int, totalFiles: Int, bytesDone: Int64, totalBytes: Int64) {
+		self.currentPath = currentPath
+		self.filesDone = filesDone
+		self.totalFiles = totalFiles
+		self.bytesDone = bytesDone
+		self.totalBytes = totalBytes
+	}
+}
+
+public struct TransferFailure: Sendable, Equatable {
+	public let path: String
+	public let error: FileSystemError
+
+	public init(path: String, error: FileSystemError) {
+		self.path = path
+		self.error = error
+	}
+}
+
+public struct TransferReport: Sendable, Equatable {
+	public let completedFiles: Int
+	public let skippedPaths: [String]
+	public let failures: [TransferFailure]
+	public let deletedSources: [String]
+	public let wasCancelled: Bool
+
+	public init(completedFiles: Int, skippedPaths: [String], failures: [TransferFailure], deletedSources: [String], wasCancelled: Bool) {
+		self.completedFiles = completedFiles
+		self.skippedPaths = skippedPaths
+		self.failures = failures
+		self.deletedSources = deletedSources
+		self.wasCancelled = wasCancelled
+	}
+}
