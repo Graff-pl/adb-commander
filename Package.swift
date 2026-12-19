@@ -20,5 +20,9 @@ let package: Package = Package(
 			dependencies: ["AdbCommanderCore"],
 			resources: [.copy("Fixtures")]
 		),
+		.testTarget(
+			name: "AdbCommanderIntegrationTests",
+			dependencies: ["AdbCommanderCore"]
+		),
 	]
 )

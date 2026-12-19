@@ -58,7 +58,7 @@ public enum AdbOutputParser {
 		if text.contains("No space left on device") {
 			return .noSpace(path: resolvedPath)
 		}
-		if text.contains("Permission denied") || text.contains("Read-only file system") {
+		if text.contains("Permission denied") || text.contains("Read-only file system") || text.contains("Operation not permitted") {
 			return .permissionDenied(path: resolvedPath)
 		}
 		if text.contains("No such file or directory") {

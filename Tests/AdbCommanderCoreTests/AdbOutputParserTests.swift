@@ -26,3 +26,7 @@ import Testing
 	#expect(AdbOutputParser.mapError(stderr: "stat: '/sdcard/nope': No such file or directory", path: "/sdcard/nope") == .notFound(path: "/sdcard/nope"))
 	#expect(AdbOutputParser.mapError(stderr: "something odd\n", path: nil) == .commandFailed(message: "something odd"))
 }
+
+@Test func mapsOperationNotPermittedToPermissionDenied() {
+	#expect(AdbOutputParser.mapError(stderr: "adb: error: failed to copy 'a' to '/sdcard/x/line\nbreak.txt': remote couldn't create file: Operation not permitted", path: "/sdcard/x/line\nbreak.txt") == .permissionDenied(path: "/sdcard/x/line\nbreak.txt"))
+}
