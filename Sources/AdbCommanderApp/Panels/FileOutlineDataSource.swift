@@ -53,6 +53,61 @@ final class FileOutlineDataSource: NSObject, NSOutlineViewDataSource, NSOutlineV
 		}
 	}
 
+	func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> (any NSPasteboardWriting)? {
+		guard let node: FileTreeNode = item as? FileTreeNode, let panel: PanelViewController = panel, let data: Data = try? JSONEncoder().encode(DragPayload(side: panel.side, paths: [node.item.path])) else {
+			return nil
+		}
+		let pasteboardItem: NSPasteboardItem = NSPasteboardItem()
+		pasteboardItem.setData(data, forType: .panelItems)
+		if panel.side == .local {
+			pasteboardItem.setString(URL(fileURLWithPath: node.item.path).absoluteString, forType: .fileURL)
+		}
+		return pasteboardItem
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, validateDrop info: any NSDraggingInfo, proposedItem item: Any?, proposedChildIndex index: Int) -> NSDragOperation {
+		guard let panel: PanelViewController = panel, panel.isOperational, (info.draggingSource as? NSOutlineView) !== outlineView else {
+			return []
+		}
+		guard acceptedSource(info, panel: panel) != nil else {
+			return []
+		}
+		let node: FileTreeNode? = item as? FileTreeNode
+		if let node: FileTreeNode = node, !node.item.isDirectoryLike {
+			let parent: FileTreeNode? = node.parent === model?.root ? nil : node.parent
+			outlineView.setDropItem(parent, dropChildIndex: NSOutlineViewDropOnItemIndex)
+		} else if index != NSOutlineViewDropOnItemIndex {
+			outlineView.setDropItem(node, dropChildIndex: NSOutlineViewDropOnItemIndex)
+		}
+		return NSEvent.modifierFlags.contains(.command) ? .move : .copy
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, acceptDrop info: any NSDraggingInfo, item: Any?, childIndex index: Int) -> Bool {
+		guard let panel: PanelViewController = panel, let source: (PanelSide, [String]) = acceptedSource(info, panel: panel) else {
+			return false
+		}
+		let targetDirectory: String
+		if let node: FileTreeNode = item as? FileTreeNode {
+			targetDirectory = node.item.isDirectoryLike ? node.item.path : RemotePath.parent(node.item.path)
+		} else {
+			targetDirectory = TargetResolver.targetDirectory(selected: nil, side: panel.side, panelRootPath: panel.panelRootPath)
+		}
+		let kind: TransferKind = NSEvent.modifierFlags.contains(.command) ? .move : .copy
+		panel.onDrop?(source.0, source.1, targetDirectory, kind)
+		return true
+	}
+
+	private func acceptedSource(_ info: any NSDraggingInfo, panel: PanelViewController) -> (PanelSide, [String])? {
+		if let payload: DragPayload = DragPayload.read(from: info.draggingPasteboard), let side: PanelSide = payload.panelSide {
+			return side == panel.side.opposite && !payload.paths.isEmpty ? (side, payload.paths) : nil
+		}
+		guard panel.side == .device else {
+			return nil
+		}
+		let paths: [String] = DragPayload.readFileURLs(from: info.draggingPasteboard)
+		return paths.isEmpty ? nil : (.local, paths)
+	}
+
 	func outlineViewSelectionDidChange(_ notification: Notification) {
 		panel?.selectionDidChange()
 	}

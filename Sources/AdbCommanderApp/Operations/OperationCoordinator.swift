@@ -193,6 +193,20 @@ final class OperationCoordinator {
 		}
 	}
 
+	func transferDropped(kind: TransferKind, from side: PanelSide, paths: [String], targetDirectory: String) {
+		let sourcePanel: PanelViewController = side == .local ? windowController.localPanel : windowController.devicePanel
+		let provider: any FileSystemProvider = sourcePanel.provider ?? LocalFileSystemProvider()
+		Task { @MainActor in
+			var items: [FileItem] = []
+			for path: String in paths {
+				if let item: FileItem = try? await provider.itemInfo(path) {
+					items.append(item)
+				}
+			}
+			transfer(kind: kind, from: side, sources: items, targetDirectory: targetDirectory)
+		}
+	}
+
 	private func startTransferFromSelection(kind: TransferKind) {
 		guard canTransfer else {
 			return

@@ -291,6 +291,9 @@ final class MainWindowController: NSWindowController, NSToolbarDelegate, NSWindo
 			panel.onSelectionChange = { [weak self] () -> Void in
 				self?.operationStateDidChange()
 			}
+			panel.onDrop = { [weak self] (side: PanelSide, paths: [String], targetDirectory: String, kind: TransferKind) -> Void in
+				self?.operations.transferDropped(kind: kind, from: side, paths: paths, targetDirectory: targetDirectory)
+			}
 			panel.onRenameRequest = { [weak self, unowned panel] (item: FileItem, newName: String) -> Void in
 				self?.operations.performRename(in: panel, item: item, newName: newName)
 			}

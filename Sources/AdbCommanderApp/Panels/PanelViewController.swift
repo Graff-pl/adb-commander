@@ -13,6 +13,7 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 	var onTab: (() -> Void)?
 	var onSelectionChange: (() -> Void)?
 	var onRenameRequest: ((FileItem, String) -> Void)?
+	var onDrop: ((PanelSide, [String], String, TransferKind) -> Void)?
 	private let headerContainer: NSView = NSView()
 	private let pathLabel: NSTextField = NSTextField(labelWithString: "")
 	private let messageLabel: NSTextField = NSTextField(wrappingLabelWithString: "")
@@ -284,6 +285,9 @@ final class PanelViewController: NSViewController, NSTextFieldDelegate {
 		dataSource.panel = self
 		outlineView.dataSource = dataSource
 		outlineView.delegate = dataSource
+		outlineView.registerForDraggedTypes([.panelItems, .fileURL])
+		outlineView.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
+		outlineView.setDraggingSourceOperationMask(side == .local ? .copy : [], forLocal: false)
 		outlineView.target = self
 		outlineView.doubleAction = #selector(handleDoubleClick(_:))
 		outlineView.onBecomeActive = { [weak self] () -> Void in
