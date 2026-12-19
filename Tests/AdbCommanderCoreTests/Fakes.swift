@@ -331,3 +331,33 @@ final class FakeFileTransferrer: FileTransferring, @unchecked Sendable {
 		try target.writeFile(targetPath, size: truncatesTo ?? item.size)
 	}
 }
+
+extension FileItem {
+	static func directory(_ path: String) -> FileItem {
+		return FileItem(path: path, name: RemotePath.lastComponent(path), kind: .directory, size: 0, modified: Date(timeIntervalSince1970: 1_700_000_000), permissions: nil)
+	}
+
+	static func file(_ path: String, size: Int64) -> FileItem {
+		return FileItem(path: path, name: RemotePath.lastComponent(path), kind: .file, size: size, modified: Date(timeIntervalSince1970: 1_700_000_000), permissions: nil)
+	}
+}
+
+actor AskCounter {
+	private let answer: ConflictChoice
+	private(set) var count: Int = 0
+
+	init(answer: ConflictChoice) {
+		self.answer = answer
+	}
+
+	nonisolated var ask: @Sendable (Conflict) async -> ConflictChoice {
+		return { (_: Conflict) -> ConflictChoice in
+			await self.increment()
+		}
+	}
+
+	private func increment() -> ConflictChoice {
+		count += 1
+		return answer
+	}
+}
