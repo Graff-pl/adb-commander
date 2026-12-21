@@ -5,8 +5,8 @@ enum AboutCredits {
 	static let authorName: String = "Graff"
 	static let websiteTitle: String = "www.graff.pl"
 	static let websiteURL: URL = URL(string: "https://www.graff.pl")!
-	static let repositoryTitle: String = "github.com/kkniekrasz/adb-commander"
-	static let repositoryURL: URL = URL(string: "https://github.com/kkniekrasz/adb-commander")!
+	static let repositoryTitle: String = "github.com/Graff-pl/adb-commander"
+	static let repositoryURL: URL = URL(string: "https://github.com/Graff-pl/adb-commander")!
 
 	static func make() -> NSAttributedString {
 		let paragraph: NSMutableParagraphStyle = NSMutableParagraphStyle()

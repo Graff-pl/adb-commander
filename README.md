@@ -10,7 +10,7 @@ A two-panel file manager for macOS that copies files between your Mac and an And
 
 ![ADB Commander: Mac files in the left panel, the phone file tree in the right panel](docs/screenshots/ADB-Commander-EN.png)
 
-**[Download the latest version (DMG)](https://github.com/kkniekrasz/adb-commander/releases/latest)**
+**[Download the latest version (DMG)](https://github.com/Graff-pl/adb-commander/releases/latest)**
 
 Polish version: [README.pl.md](README.pl.md).
 
@@ -21,7 +21,7 @@ Polish version: [README.pl.md](README.pl.md).
 
 ## Installation
 
-1. Download `ADB-Commander-<version>.dmg` from the [latest release](https://github.com/kkniekrasz/adb-commander/releases/latest). The file is in the **Assets** list at the bottom of the release.
+1. Download `ADB-Commander-<version>.dmg` from the [latest release](https://github.com/Graff-pl/adb-commander/releases/latest). The file is in the **Assets** list at the bottom of the release.
 2. Open the downloaded file.
 3. Drag **ADB Commander** onto the **Applications** folder.
 4. Eject the disk image.

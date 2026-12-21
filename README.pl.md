@@ -10,7 +10,7 @@ ADB Commander to dwupanelowy menedżer plików dla macOS. Kopiuje pliki między 
 
 ![ADB Commander: pliki Maca w lewym panelu, drzewo plików telefonu w prawym panelu](docs/screenshots/ADB-Commander-PL.png)
 
-**[Pobierz najnowszą wersję (DMG)](https://github.com/kkniekrasz/adb-commander/releases/latest)**
+**[Pobierz najnowszą wersję (DMG)](https://github.com/Graff-pl/adb-commander/releases/latest)**
 
 English version: [README.md](README.md).
 
@@ -21,7 +21,7 @@ English version: [README.md](README.md).
 
 ## Instalacja
 
-1. Pobierz plik `ADB-Commander-<wersja>.dmg` z [najnowszego wydania](https://github.com/kkniekrasz/adb-commander/releases/latest). Plik jest na liście **Assets** na dole strony wydania.
+1. Pobierz plik `ADB-Commander-<wersja>.dmg` z [najnowszego wydania](https://github.com/Graff-pl/adb-commander/releases/latest). Plik jest na liście **Assets** na dole strony wydania.
 2. Otwórz pobrany plik.
 3. Przeciągnij **ADB Commander** na katalog **Applications** (Programy).
 4. Wysuń obraz dysku.
