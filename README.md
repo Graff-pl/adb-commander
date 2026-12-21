@@ -8,6 +8,8 @@ A two-panel file manager for macOS that copies files between your Mac and an And
 - **Files on the phone open directly.** The app downloads a copy, opens it in a Mac app and sends every saved change back to the phone.
 - **adb is included.** You do not need to install Android Studio or the Android SDK.
 
+![ADB Commander: Mac files in the left panel, the phone file tree in the right panel](docs/screenshots/ADB-Commander-EN.png)
+
 **[Download the latest version (DMG)](https://github.com/kkniekrasz/adb-commander/releases/latest)**
 
 Polish version: [README.pl.md](README.pl.md).

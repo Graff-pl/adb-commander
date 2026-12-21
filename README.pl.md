@@ -8,6 +8,8 @@ ADB Commander to dwupanelowy menedżer plików dla macOS. Kopiuje pliki między 
 - **Pliki z telefonu otwiera się bezpośrednio.** Aplikacja pobiera kopię, otwiera ją w programie na Macu i każdą zapisaną zmianę wysyła z powrotem na telefon.
 - **adb jest wbudowane.** Nie trzeba instalować Android Studio ani Android SDK.
 
+![ADB Commander: pliki Maca w lewym panelu, drzewo plików telefonu w prawym panelu](docs/screenshots/ADB-Commander-PL.png)
+
 **[Pobierz najnowszą wersję (DMG)](https://github.com/kkniekrasz/adb-commander/releases/latest)**
 
 English version: [README.md](README.md).
